@@ -765,11 +765,28 @@ class _CharacterCard extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(child: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
-                        GestureDetector(
-                          onTap: onFav,
-                          child: Padding(
-                            padding: const EdgeInsets.all(6),
-                            child: Icon(fav ? Icons.favorite : Icons.favorite_border, size: 20, color: fav ? Colors.red : Colors.grey),
+                        Tooltip(
+                          message: AppState.instance.isCharacterBookmarked(c.id) ? 'Remove bookmark' : 'Bookmark character',
+                          child: InkWell(
+                            onTap: () => AppState.instance.toggleBookmarkCharacter(c.id),
+                            child: Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: Icon(
+                                AppState.instance.isCharacterBookmarked(c.id) ? Icons.bookmark : Icons.bookmark_border,
+                                size: 19,
+                                color: AppState.instance.isCharacterBookmarked(c.id) ? const Color(0xFF8B3A2E) : Colors.grey,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Tooltip(
+                          message: fav ? 'Remove favourite' : 'Add favourite',
+                          child: InkWell(
+                            onTap: onFav,
+                            child: Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: Icon(fav ? Icons.favorite : Icons.favorite_border, size: 20, color: fav ? Colors.red : Colors.grey),
+                            ),
                           ),
                         ),
                       ],

@@ -20,16 +20,16 @@ class DetailPage extends StatefulWidget {
 }
 
 class _DetailPageState extends State<DetailPage> {
-  static final Set<String> _bookmarks = {};
-  late bool fav;
+  final AppState _app = AppState.instance;
   double _storyFontSize = 15.5;
   int _selectedIllustration = 0;
 
   @override
   void initState() {
     super.initState();
-    fav = widget.isFavorite;
-    AppState.instance.markViewed(widget.character.id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _app.markViewed(widget.character.id);
+    });
   }
 
   String get _background {
@@ -57,7 +57,12 @@ class _DetailPageState extends State<DetailPage> {
   Widget build(BuildContext context) {
     final c = widget.character;
     final lore = loreFor(c);
-    final saved = _bookmarks.contains(c.id);
+    return ListenableBuilder(
+      listenable: _app,
+      builder: (context, _) {
+        final fav = _app.isFavorite(c.id);
+        final saved = _app.isCharacterBookmarked(c.id);
+        final storySaved = _app.isStoryBookmarked(c.id);
     final related = characters.where((o) => o.id != c.id && o.category == c.category).take(6).toList();
     if (related.length < 6) {
       for (final o in characters) {
@@ -81,28 +86,14 @@ class _DetailPageState extends State<DetailPage> {
                   foregroundColor: Colors.white,
                   actions: [
                     IconButton(
-                      tooltip: 'Bookmark story',
+                      tooltip: saved ? 'Remove character bookmark' : 'Bookmark character',
                       icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border),
-                      onPressed: () {
-                        setState(() {
-                          if (saved) {
-                            _bookmarks.remove(c.id);
-                          } else {
-                            _bookmarks.add(c.id);
-                          }
-                        });
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(_bookmarks.contains(c.id) ? 'Bookmarked ${c.name}' : 'Bookmark removed')),
-                        );
-                      },
+                      onPressed: () => _app.toggleBookmarkCharacter(c.id),
                     ),
                     IconButton(
                       tooltip: fav ? 'Remove favourite' : 'Add favourite',
-                      icon: Icon(fav ? Icons.favorite : Icons.favorite_border),
-                      onPressed: () {
-                        widget.onToggleFavorite();
-                        setState(() => fav = !fav);
-                      },
+                      icon: Icon(fav ? Icons.favorite : Icons.favorite_border, color: fav ? Colors.pinkAccent : Colors.white),
+                      onPressed: () => _app.toggleFavorite(c.id),
                     ),
                   ],
                   flexibleSpace: FlexibleSpaceBar(
@@ -150,6 +141,31 @@ class _DetailPageState extends State<DetailPage> {
                                 _InfoPill(icon: Icons.public, label: c.origin, color: c.color),
                                 _InfoPill(icon: Icons.history_edu, label: c.era, color: c.color),
                                 _InfoPill(icon: Icons.category, label: c.category, color: c.color),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                FilledButton.tonalIcon(
+                                  key: const Key('detailFavButton'),
+                                  onPressed: () => _app.toggleFavorite(c.id),
+                                  icon: Icon(fav ? Icons.favorite : Icons.favorite_border, size: 18, color: fav ? Colors.red : null),
+                                  label: Text(fav ? 'Favourited' : 'Add Favourite'),
+                                ),
+                                OutlinedButton.icon(
+                                  key: const Key('detailCharBookmarkButton'),
+                                  onPressed: () => _app.toggleBookmarkCharacter(c.id),
+                                  icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border, size: 18),
+                                  label: Text(saved ? 'Bookmarked' : 'Bookmark Character'),
+                                ),
+                                OutlinedButton.icon(
+                                  key: const Key('detailStoryBookmarkButton'),
+                                  onPressed: () => _app.toggleBookmarkStory(c.id),
+                                  icon: Icon(storySaved ? Icons.menu_book : Icons.bookmark_add_outlined, size: 18),
+                                  label: Text(storySaved ? 'Story Saved' : 'Save Story'),
+                                ),
                               ],
                             ),
                             const SizedBox(height: 24),
@@ -328,6 +344,8 @@ class _DetailPageState extends State<DetailPage> {
           },
         ),
       ),
+    );
+      },
     );
   }
 }
