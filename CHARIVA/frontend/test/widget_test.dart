@@ -1,4 +1,5 @@
-﻿import 'package:flutter_test/flutter_test.dart';
+﻿import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:chariva/main.dart';
 import 'package:chariva/pages/home_page.dart';
@@ -10,6 +11,13 @@ void main() {
     final cats = characters.map((c) => c.category).toSet();
     expect(cats.containsAll(['Mythology', 'Folklore', 'Epics', 'Regional']), isTrue);
     expect(characters.length, greaterThanOrEqualTo(35));
+  });
+
+  test('every character has a generated portrait asset and profile fields', () {
+    for (final c in characters) {
+      expect(File(imageAssetFor(c.id)).existsSync(), isTrue, reason: 'missing image for ${c.name}');
+      expect(c.name.isNotEmpty && c.origin.isNotEmpty && c.description.isNotEmpty && c.story.isNotEmpty, isTrue);
+    }
   });
 
   testWidgets('welcome screen offers guest entry without login', (tester) async {
@@ -28,11 +36,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Ganesha detail page renders story', (tester) async {
+  testWidgets('Ganesha detail page renders portrait, origin, background and story', (tester) async {
     final ganesha = characters.firstWhere((c) => c.name == 'Lord Ganesha');
     await tester.pumpWidget(MaterialApp(home: DetailPage(character: ganesha, isFavorite: false, onToggleFavorite: () {})));
-    expect(find.text('The Story'), findsOneWidget);
+    await tester.pump();
+    expect(find.text('Description'), findsOneWidget);
+    expect(find.text('Background'), findsOneWidget);
+    expect(find.text('Traditional Story'), findsOneWidget);
+    expect(find.text(ganesha.origin, findRichText: true), findsWidgets);
+    expect(find.byType(Image), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }
-

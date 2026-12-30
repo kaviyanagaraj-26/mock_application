@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../models/character.dart';
 import '../state/app_state.dart';
 import 'detail_page.dart';
@@ -60,7 +60,7 @@ class _HomePageState extends State<HomePage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('ðŸ† Quick Culture Quiz', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              const Text('Quick Culture Quiz', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               for (final c in qs)
                 ListTile(
@@ -152,7 +152,7 @@ class _HomePageState extends State<HomePage> {
                 titleSpacing: 16,
                 title: const Row(
                   children: [
-                    Text('ðŸª”', style: TextStyle(fontSize: 22)),
+                    Icon(Icons.local_fire_department, color: Color(0xFFD9A441), size: 24),
                     SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -243,7 +243,7 @@ class _HomePageState extends State<HomePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('ðŸ™ Namaste, Guest', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+                    const Text('Namaste, Guest', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 6),
                     Text('Discover ${characters.length} legendary characters and their timeless stories.',
                         style: const TextStyle(color: Colors.white70, fontSize: 13)),
@@ -354,7 +354,14 @@ class _HomePageState extends State<HomePage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            SizedBox(height: 48, width: 48, child: FittedBox(fit: BoxFit.contain, child: Text(c.imageEmoji))),
+                            SizedBox(
+                              height: 58, width: 58,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.asset(imageAssetFor(c.id), fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => FittedBox(fit: BoxFit.contain, child: Text(c.imageEmoji))),
+                              ),
+                            ),
                             const Spacer(),
                             Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
                             Flexible(child: Text(c.origin, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11, height: 1.2))),
@@ -522,11 +529,15 @@ class _CharacterCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              Container(
-                width: 62, height: 62,
-                decoration: BoxDecoration(color: c.color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(16)),
-                alignment: Alignment.center,
-                child: Text(c.imageEmoji, style: const TextStyle(fontSize: 32)),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.asset(imageAssetFor(c.id), width: 62, height: 62, fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    width: 62, height: 62,
+                    color: c.color.withValues(alpha: 0.14),
+                    alignment: Alignment.center,
+                    child: Text(c.imageEmoji, style: const TextStyle(fontSize: 32)),
+                  )),
               ),
               const SizedBox(width: 12),
               Expanded(
