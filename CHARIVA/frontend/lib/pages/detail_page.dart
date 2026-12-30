@@ -1,5 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import '../models/character.dart';
+import '../data/character_lore.dart';
 import '../state/app_state.dart';
 
 class DetailPage extends StatefulWidget {
@@ -19,9 +20,10 @@ class DetailPage extends StatefulWidget {
 }
 
 class _DetailPageState extends State<DetailPage> {
-  late bool fav;
-  final Set<String> bookmarked = {};
   static final Set<String> _bookmarks = {};
+  late bool fav;
+  double _storyFontSize = 15.5;
+  int _selectedIllustration = 0;
 
   @override
   void initState() {
@@ -31,16 +33,39 @@ class _DetailPageState extends State<DetailPage> {
   }
 
   String get _background {
-    final b = widget.character.background;
-    if (b.isNotEmpty) return b;
     final c = widget.character;
+    if (c.background.isNotEmpty) return c.background;
     return '${c.name} belongs to ${c.origin} (${c.era}). Passed down through oral storytelling, songs and classical literature, this ${c.category.toLowerCase()} tradition preserves moral values, cultural memory and artistic expression across generations.';
+  }
+
+  void _openRelated(StoryCharacter c) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DetailPage(
+          character: c,
+          isFavorite: AppState.instance.favorites.contains(c.id),
+          onToggleFavorite: () => AppState.instance.toggleFavorite(c.id),
+        ),
+      ),
+    ).then((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final c = widget.character;
-    final isSaved = _bookmarks.contains(c.id);
+    final lore = loreFor(c);
+    final saved = _bookmarks.contains(c.id);
+    final related = characters.where((o) => o.id != c.id && o.category == c.category).take(6).toList();
+    if (related.length < 6) {
+      for (final o in characters) {
+        if (o.id != c.id && !related.contains(o)) related.add(o);
+        if (related.length >= 6) break;
+      }
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8F3),
       body: SafeArea(
@@ -57,12 +82,10 @@ class _DetailPageState extends State<DetailPage> {
                   actions: [
                     IconButton(
                       tooltip: 'Bookmark story',
-                      icon: Icon(_bookmarks.contains(c.id) || bookmarked.contains(c.id) || isSaved
-                          ? Icons.bookmark
-                          : Icons.bookmark_border),
+                      icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border),
                       onPressed: () {
                         setState(() {
-                          if (_bookmarks.contains(c.id)) {
+                          if (saved) {
                             _bookmarks.remove(c.id);
                           } else {
                             _bookmarks.add(c.id);
@@ -99,7 +122,7 @@ class _DetailPageState extends State<DetailPage> {
                                 child: Image.asset(
                                   imageAssetFor(c.id),
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Center(
+                                  errorBuilder: (_, _, _) => Center(
                                     child: Text(c.imageEmoji, style: const TextStyle(fontSize: 84)),
                                   ),
                                 ),
@@ -129,7 +152,54 @@ class _DetailPageState extends State<DetailPage> {
                                 _InfoPill(icon: Icons.category, label: c.category, color: c.color),
                               ],
                             ),
-                            const SizedBox(height: 22),
+                            const SizedBox(height: 24),
+                            const _ProfileHeading(title: 'Illustrations'),
+                            const SizedBox(height: 10),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(18),
+                              child: AspectRatio(
+                                aspectRatio: 16 / 11,
+                                child: _IllustrationVariant(index: _selectedIllustration, character: c),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: List.generate(3, (i) {
+                                final labels = ['Classic Portrait', 'Temple Mural', 'Parchment Scroll'];
+                                final sel = _selectedIllustration == i;
+                                return Expanded(
+                                  child: Padding(
+                                    padding: EdgeInsets.only(right: i < 2 ? 8 : 0),
+                                    child: InkWell(
+                                      onTap: () => setState(() => _selectedIllustration = i),
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                                        decoration: BoxDecoration(
+                                          color: sel ? c.color : Colors.white,
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(color: c.color.withValues(alpha: 0.35)),
+                                        ),
+                                        child: Text(labels[i], textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: sel ? Colors.white : c.color)),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }),
+                            ),
+                            const SizedBox(height: 14),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: lore.symbols.map((s) => Chip(
+                                avatar: Icon(Icons.auto_awesome, size: 14, color: c.color),
+                                label: Text(s, style: const TextStyle(fontSize: 12)),
+                                backgroundColor: Colors.white,
+                                side: BorderSide(color: c.color.withValues(alpha: 0.2)),
+                              )).toList(),
+                            ),
+                            const SizedBox(height: 24),
                             const _ProfileHeading(title: 'Description'),
                             const SizedBox(height: 8),
                             Text(c.description, style: const TextStyle(fontSize: 15.5, height: 1.6, color: Colors.black87)),
@@ -138,6 +208,46 @@ class _DetailPageState extends State<DetailPage> {
                             const SizedBox(height: 8),
                             Text(_background, style: const TextStyle(fontSize: 15, height: 1.7, color: Colors.black87)),
                             const SizedBox(height: 22),
+                            const _ProfileHeading(title: 'Cultural Significance'),
+                            const SizedBox(height: 10),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: c.color.withValues(alpha: 0.07),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border(left: BorderSide(color: c.color, width: 4)),
+                              ),
+                              child: Text(lore.culturalSignificance, style: const TextStyle(fontSize: 15, height: 1.65, color: Color(0xFF2D201B))),
+                            ),
+                            const SizedBox(height: 22),
+                            const _ProfileHeading(title: 'Interesting Facts'),
+                            const SizedBox(height: 10),
+                            ...List.generate(lore.interestingFacts.length, (i) {
+                              return Container(
+                                width: double.infinity,
+                                margin: const EdgeInsets.only(bottom: 8),
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: const Color(0xFFEFE3D8)),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 13,
+                                      backgroundColor: c.color.withValues(alpha: 0.15),
+                                      child: Text('${i + 1}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: c.color)),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(child: Text(lore.interestingFacts[i], style: const TextStyle(fontSize: 14, height: 1.5))),
+                                  ],
+                                ),
+                              );
+                            }),
+                            const SizedBox(height: 14),
                             const _ProfileHeading(title: 'Character Traits'),
                             const SizedBox(height: 10),
                             Wrap(
@@ -159,8 +269,54 @@ class _DetailPageState extends State<DetailPage> {
                                   .toList(),
                             ),
                             const SizedBox(height: 24),
-                            _StoryCard(color: c.color, story: c.story),
-                            const SizedBox(height: 24),
+                            _StoryCard(
+                              color: c.color,
+                              story: c.story,
+                              fontSize: _storyFontSize,
+                              moral: lore.moral,
+                              onDecrease: _storyFontSize > 13 ? () => setState(() => _storyFontSize -= 1) : null,
+                              onIncrease: _storyFontSize < 22 ? () => setState(() => _storyFontSize += 1) : null,
+                            ),
+                            const SizedBox(height: 26),
+                            const _ProfileHeading(title: 'Related Characters'),
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              height: 148,
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: related.length,
+                                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                                itemBuilder: (_, i) {
+                                  final r = related[i];
+                                  return InkWell(
+                                    onTap: () => _openRelated(r),
+                                    borderRadius: BorderRadius.circular(14),
+                                    child: Container(
+                                      width: 112,
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(color: const Color(0xFFEFE3D8)),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(10),
+                                            child: Image.asset(imageAssetFor(r.id), width: 66, height: 66, fit: BoxFit.cover,
+                                              errorBuilder: (_, _, _) => Text(r.imageEmoji, style: const TextStyle(fontSize: 36))),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Text(r.name, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, height: 1.2)),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            const SizedBox(height: 20),
                           ],
                         ),
                       ),
@@ -172,6 +328,69 @@ class _DetailPageState extends State<DetailPage> {
           },
         ),
       ),
+    );
+  }
+}
+
+class _IllustrationVariant extends StatelessWidget {
+  final int index;
+  final StoryCharacter character;
+  const _IllustrationVariant({required this.index, required this.character});
+
+  @override
+  Widget build(BuildContext context) {
+    final img = Image.asset(
+      imageAssetFor(character.id),
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      errorBuilder: (_, _, _) => Container(
+        color: character.color.withValues(alpha: 0.2),
+        alignment: Alignment.center,
+        child: Text(character.imageEmoji, style: const TextStyle(fontSize: 90)),
+      ),
+    );
+    Widget framed;
+    switch (index) {
+      case 1:
+        framed = ColorFiltered(
+          colorFilter: const ColorFilter.matrix(<double>[
+            0.9, 0.2, 0.1, 0, 30,
+            0.1, 0.6, 0.1, 0, 10,
+            0.0, 0.0, 0.4, 0, 0,
+            0, 0, 0, 1, 0,
+          ]),
+          child: Container(color: character.color.withValues(alpha: 0.4), child: img),
+        );
+        break;
+      case 2:
+        framed = ColorFiltered(
+          colorFilter: const ColorFilter.matrix(<double>[
+            0.35, 0.35, 0.2, 0, 35,
+            0.3, 0.32, 0.2, 0, 25,
+            0.2, 0.25, 0.15, 0, 15,
+            0, 0, 0, 1, 0,
+          ]),
+          child: img,
+        );
+        break;
+      default:
+        framed = img;
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        framed,
+        Positioned(
+          left: 12,
+          bottom: 12,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)),
+            child: Text(character.name, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -215,10 +434,23 @@ class _ProfileHeading extends StatelessWidget {
 class _StoryCard extends StatelessWidget {
   final Color color;
   final String story;
-  const _StoryCard({required this.color, required this.story});
+  final double fontSize;
+  final String moral;
+  final VoidCallback? onDecrease;
+  final VoidCallback? onIncrease;
+
+  const _StoryCard({
+    required this.color,
+    required this.story,
+    required this.fontSize,
+    required this.moral,
+    this.onDecrease,
+    this.onIncrease,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final minutes = (story.split(' ').length / 180).ceil().clamp(1, 30);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -237,12 +469,35 @@ class _StoryCard extends StatelessWidget {
               const Expanded(
                 child: Text('Traditional Story', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF3B1F1A))),
               ),
+              IconButton(
+                tooltip: 'Decrease font size',
+                icon: const Icon(Icons.text_decrease, size: 20),
+                onPressed: onDecrease,
+              ),
+              IconButton(
+                tooltip: 'Increase font size',
+                icon: const Icon(Icons.text_increase, size: 20),
+                onPressed: onIncrease,
+              ),
             ],
           ),
+          Text('$minutes min read • Oral tradition', style: const TextStyle(fontSize: 11.5, color: Colors.black54)),
           const Divider(height: 22),
-          Text(story, style: const TextStyle(fontSize: 15.5, height: 1.8, color: Color(0xFF2D201B))),
-          const SizedBox(height: 14),
-          Text('— As retold in ${'the oral tradition'}', style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: color)),
+          Text(story, style: TextStyle(fontSize: fontSize, height: 1.8, color: const Color(0xFF2D201B))),
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.lightbulb_outline, size: 18, color: color),
+                const SizedBox(width: 8),
+                Expanded(child: Text('Moral: $moral', style: TextStyle(fontSize: 13, height: 1.45, fontWeight: FontWeight.w600, color: color))),
+              ],
+            ),
+          ),
         ],
       ),
     );
