@@ -22,8 +22,24 @@ class OfflineLibrary {
   }
 
   static void _writeAll(Map<String, dynamic> data) {
+    data['updatedAt'] = DateTime.now().toIso8601String();
     _memory = data;
     LocalStore.write(storageKey, jsonEncode(data));
+  }
+
+  static void debugResetMemory() {
+    _memory = null;
+  }
+
+  static String? get lastUpdatedIso => _readAll()['updatedAt'] as String?;
+
+  static StoryCharacter? resolve(String id) {
+    final snap = getSnapshot(id);
+    if (snap != null) return snap;
+    for (final c in allCharacters) {
+      if (c.id == id) return c;
+    }
+    return null;
   }
 
   static Map<String, dynamic> snapshotToJson(StoryCharacter c) => {

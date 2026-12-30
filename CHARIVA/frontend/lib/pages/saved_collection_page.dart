@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/character.dart';
 import '../state/app_state.dart';
+import '../state/offline_library.dart';
+import '../services/connectivity_service.dart';
 import 'detail_page.dart';
 
 class SavedCollectionPage extends StatefulWidget {
@@ -20,12 +22,8 @@ class _SavedCollectionPageState extends State<SavedCollectionPage> {
   List<StoryCharacter> _byIds(Iterable<String> ids) {
     final list = <StoryCharacter>[];
     for (final id in ids) {
-      for (final c in characters) {
-        if (c.id == id) {
-          list.add(c);
-          break;
-        }
-      }
+      final c = OfflineLibrary.resolve(id);
+      if (c != null) list.add(c);
     }
     return list;
   }
@@ -59,30 +57,47 @@ class _SavedCollectionPageState extends State<SavedCollectionPage> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [Color(0xFF8B3A2E), Color(0xFFC96A2B)]),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                child: ListenableBuilder(
+                  listenable: ConnectivityService.instance,
+                  builder: (context, _) {
+                    final online = ConnectivityService.instance.isOnline;
+                    return Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: online
+                              ? const [Color(0xFF8B3A2E), Color(0xFFC96A2B)]
+                              : const [Color(0xFF374151), Color(0xFF6B7280)],
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.offline_bolt, color: Colors.white, size: 18),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              'Saved offline on this device  •  ${favs.length} favourites · ${bkmChars.length} bookmarks · ${bkmStories.length} stories',
-                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-                            ),
+                          Row(
+                            children: [
+                              Icon(online ? Icons.offline_bolt : Icons.cloud_off_outlined, color: Colors.white, size: 18),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  online
+                                      ? 'Saved offline on this device  •  ${favs.length} favourites · ${bkmChars.length} bookmarks · ${bkmStories.length} stories'
+                                      : 'offline mode active — reading saved data  •  ${favs.length} favourites · ${bkmChars.length} bookmarks · ${bkmStories.length} stories',
+                                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Cached on device: ${OfflineLibrary.cachedCount} items with full text and images',
+                            style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 11),
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ),
               Padding(

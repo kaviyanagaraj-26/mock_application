@@ -54,5 +54,12 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script src="flutter_bootstrap.js" async></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('assets/offline_sw.js', { scope: 'assets/' }).catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

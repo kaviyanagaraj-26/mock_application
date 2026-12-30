@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/character.dart';
 import '../state/app_state.dart';
+import '../services/connectivity_service.dart';
 import 'quiz_page.dart';
 import 'saved_collection_page.dart';
 
@@ -151,6 +152,18 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                   value: _app.compactCards,
                   activeThumbColor: const Color(0xFF8B3A2E),
                   onChanged: _app.setCompactCards,
+                ),
+                ListenableBuilder(
+                  listenable: ConnectivityService.instance,
+                  builder: (context, _) => SwitchListTile(
+                    key: const Key('prefManualOffline'),
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Work Offline'),
+                    subtitle: const Text('Use only saved stories and cached data on this device', style: TextStyle(fontSize: 12)),
+                    value: ConnectivityService.instance.manualOffline,
+                    activeThumbColor: const Color(0xFF8B3A2E),
+                    onChanged: ConnectivityService.instance.setManualOffline,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text('Text Size: ${(_app.fontScale * 100).round()}%', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
