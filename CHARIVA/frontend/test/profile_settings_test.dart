@@ -83,6 +83,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('profile settings shows app version and Android version card inside APK', (tester) async {
+    tester.view.physicalSize = const Size(440, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MaterialApp(home: ProfileSettingsPage()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('About & App Version'), findsOneWidget);
+    expect(find.byKey(const Key('appVersionValue')), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const Key('appVersionValue'))).data, '1.0.0 (Build 1)');
+    expect(tester.widget<Text>(find.byKey(const Key('appPackageValue'))).data, 'com.chariva.chariva');
+    expect(tester.widget<Text>(find.byKey(const Key('deviceAndroidVersionText'))).data, contains('Android'));
+    expect(find.byKey(const Key('androidCompatibilityText')), findsOneWidget);
+    expect(find.byKey(const Key('appVersionValue')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('CharivaApp switches to dark theme mode when darkMode enabled', (tester) async {
     app.setDarkMode(true);
     await tester.pumpWidget(const CharivaApp());

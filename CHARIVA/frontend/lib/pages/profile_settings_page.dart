@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import '../models/character.dart';
 import '../state/app_state.dart';
 import '../services/connectivity_service.dart';
@@ -19,11 +22,42 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
   final _app = AppState.instance;
   late final TextEditingController _backendUrlController;
   String _syncResult = '';
+  String _appVersion = '1.0.0';
+  String _buildNumber = '1';
+  String _packageName = 'com.chariva.chariva';
+  String _deviceAndroidVersion = 'Android 7.0+';
 
   @override
   void initState() {
     super.initState();
     _backendUrlController = TextEditingController(text: _app.backendUrl);
+    _loadVersionInfo();
+  }
+
+  Future<void> _loadVersionInfo() async {
+    var version = '1.0.0';
+    var build = '1';
+    var pkg = 'com.chariva.chariva';
+    var androidVersion = 'Android 7.0+';
+    try {
+      final info = await PackageInfo.fromPlatform();
+      if (info.version.isNotEmpty) version = info.version;
+      if (info.buildNumber.isNotEmpty) build = info.buildNumber;
+      if (info.packageName.isNotEmpty) pkg = info.packageName;
+    } catch (_) {}
+    try {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        final androidInfo = await DeviceInfoPlugin().androidInfo;
+        androidVersion = 'Android ${androidInfo.version.release} (API ${androidInfo.version.sdkInt})';
+      }
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() {
+      _appVersion = version;
+      _buildNumber = build;
+      _packageName = pkg;
+      _deviceAndroidVersion = androidVersion;
+    });
   }
 
   @override
@@ -467,6 +501,62 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                     icon: const Icon(Icons.play_arrow, size: 18),
                     label: const Text('Take a Quiz'),
                   ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            _sectionCard(
+              title: 'About & App Version',
+              icon: Icons.info_outline,
+              children: [
+                Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.asset('assets/branding/chariva_icon.png', width: 54, height: 54),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('CHARIVA', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Color(0xFF8B3A2E))),
+                          Text('Timeless Stories of Bharat & the World', style: TextStyle(fontSize: 11.5, color: Colors.black54)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const Divider(height: 20),
+                Row(
+                  children: [
+                    const Text('App Version', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Colors.black54)),
+                    const Spacer(),
+                    Text('$_appVersion (Build $_buildNumber)', key: const Key('appVersionValue'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF3B1F1A))),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    const Text('Package', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Colors.black54)),
+                    const Spacer(),
+                    Text(_packageName, key: const Key('appPackageValue'), style: const TextStyle(fontSize: 12, color: Colors.black87)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    const Text('Android Version', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Colors.black54)),
+                    const Spacer(),
+                    Flexible(child: Text(_deviceAndroidVersion, key: const Key('deviceAndroidVersionText'), textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF3B1F1A)))),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Min Android 7.0 (API 24) • Target Android 16 (API 36)',
+                  key: Key('androidCompatibilityText'),
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF8B3A2E)),
                 ),
               ],
             ),
