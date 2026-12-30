@@ -1,6 +1,8 @@
 ﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:chariva/main.dart';
+import 'package:chariva/pages/home_page.dart';
+import 'package:chariva/pages/detail_page.dart';
 import 'package:chariva/models/character.dart';
 
 void main() {
@@ -33,3 +35,4 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+
