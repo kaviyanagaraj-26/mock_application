@@ -4,3 +4,9 @@ backend/*.exe
 
 CHARIVA/frontend/android/
 CHARIVA/frontend/local.properties
+
+CHARIVA/database/state.json
+CHARIVA/database/*.db
+CHARIVA/database/*.db-shm
+CHARIVA/database/*.db-wal
+CHARIVA/build/*.exe
