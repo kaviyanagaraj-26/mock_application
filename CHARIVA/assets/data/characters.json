@@ -1,0 +1,62 @@
+﻿[
+    {
+        "origin":  "West African Folklore",
+        "color":  "#D97706",
+        "desc":  "The clever spider trickster who brought stories to the world.",
+        "emoji":  "🕷️",
+        "name":  "Anansi",
+        "traits":  "Clever, Trickster, Storyteller",
+        "id":  1,
+        "era":  "Traditional"
+    },
+    {
+        "origin":  "Chinese Legend",
+        "color":  "#DC2626",
+        "desc":  "A brave warrior who disguised herself to protect her family.",
+        "emoji":  "⚔️",
+        "name":  "Mulan",
+        "traits":  "Brave, Loyal, Determined",
+        "id":  2,
+        "era":  "Northern Wei Dynasty"
+    },
+    {
+        "origin":  "British Legend",
+        "color":  "#2563EB",
+        "desc":  "Legendary king who led the Knights of the Round Table.",
+        "emoji":  "👑",
+        "name":  "King Arthur",
+        "traits":  "Noble, Just, Leader",
+        "id":  3,
+        "era":  "Medieval"
+    },
+    {
+        "origin":  "Middle Eastern Folklore",
+        "color":  "#7C3AED",
+        "desc":  "Master storyteller who saved her life with tales of wonder.",
+        "emoji":  "🌙",
+        "name":  "Scheherazade",
+        "traits":  "Wise, Creative, Fearless",
+        "id":  4,
+        "era":  "One Thousand and One Nights"
+    },
+    {
+        "origin":  "Japanese Folklore",
+        "color":  "#EC4899",
+        "desc":  "The Peach Boy born to defeat ogres and bring peace.",
+        "emoji":  "🍑",
+        "name":  "Momotaro",
+        "traits":  "Heroic, Kind, Adventurous",
+        "id":  5,
+        "era":  "Edo Period Tales"
+    },
+    {
+        "origin":  "Indian Folklore",
+        "color":  "#EA580C",
+        "desc":  "Witty poet and advisor known for his clever solutions.",
+        "emoji":  "🪔",
+        "name":  "Tenali Rama",
+        "traits":  "Witty, Wise, Humorous",
+        "id":  6,
+        "era":  "Vijayanagara Empire"
+    }
+]
