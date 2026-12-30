@@ -118,7 +118,7 @@ async function main() {
     await shot('01_welcome.png', ['CHARIVA', 'Continue as Guest']);
 
     await clickSmallest("e.textContent.trim() === 'Continue as Guest'", 'Continue as Guest');
-    await shot('02_home_dashboard.png', ['Namaste']);
+    await shot('02_home_dashboard.png', ['CHARIVA', 'Discover 39 legendary characters']);
 
     await clickSmallest("e.textContent.startsWith('Mulan') && e.textContent.includes('Chinese')", 'Mulan card');
     await shot('03_character_detail.png');
@@ -139,7 +139,9 @@ async function main() {
     await clickSmallest("e.textContent.trim() === 'Dashboard'", 'Dashboard');
     await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
     await sleep(2500);
-    await shot('07_desktop_dashboard.png', ['CHARIVA']);
+    const homeOk = await evalJs("(document.body.textContent||'').includes('Discover 39 legendary characters')");
+    if (!homeOk) { await clickSmallest("e.textContent.trim() === 'Dashboard'", 'Dashboard retry'); await sleep(1500); }
+    await shot('07_desktop_dashboard.png', ['CHARIVA', 'Discover 39 legendary characters']);
 
     fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(hashes, null, 2));
     const uniqueHashes = new Set(hashes.map((h) => h.sha256));

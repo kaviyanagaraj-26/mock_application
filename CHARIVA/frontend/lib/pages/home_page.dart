@@ -343,7 +343,7 @@ class _HomePageState extends State<HomePage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Namaste, ${_app.guestName}', style: IndianTypography.serif(size: 22, color: Colors.white, weight: FontWeight.w800)),
+                                Text('CHARIVA', style: IndianTypography.serif(size: 22, color: Colors.white, weight: FontWeight.w800)),
                                 const SizedBox(height: 6),
                                 Text('Discover ${characters.length} legendary characters and their timeless stories.',
                                     style: const TextStyle(color: Color(0xFFFFE8B3), fontSize: 13, height: 1.4)),
