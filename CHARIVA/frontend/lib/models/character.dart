@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../data/indian_characters.dart';
 
 class StoryCharacter {
@@ -35,7 +35,7 @@ const worldCharacters = <StoryCharacter>[
     name: 'Anansi',
     origin: 'West African Folklore',
     era: 'Traditional',
-    imageEmoji: 'ðŸ•·ï¸',
+    imageEmoji: '\u{1F577}\u{FE0F}',
     description: 'The clever spider trickster who brought stories to the world.',
     traits: 'Clever • Trickster • Storyteller',
     story:
@@ -47,7 +47,7 @@ const worldCharacters = <StoryCharacter>[
     name: 'Mulan',
     origin: 'Chinese Legend',
     era: 'Northern Wei Dynasty',
-    imageEmoji: 'âš”ï¸',
+    imageEmoji: '\u{2694}\u{FE0F}',
     description: 'A brave warrior who disguised herself to protect her family.',
     traits: 'Brave • Loyal • Determined',
     story:
@@ -59,7 +59,7 @@ const worldCharacters = <StoryCharacter>[
     name: 'King Arthur',
     origin: 'British Legend',
     era: 'Medieval',
-    imageEmoji: 'ðŸ‘‘',
+    imageEmoji: '\u{1F451}',
     description: 'The legendary king who united Britain and led the Knights of the Round Table.',
     traits: 'Noble • Just • Leader',
     story:
@@ -71,7 +71,7 @@ const worldCharacters = <StoryCharacter>[
     name: 'Scheherazade',
     origin: 'Middle Eastern Folklore',
     era: 'One Thousand and One Nights',
-    imageEmoji: 'ðŸŒ™',
+    imageEmoji: '\u{1F319}',
     description: 'The master storyteller who saved her life with tales of wonder.',
     traits: 'Wise • Creative • Fearless',
     story:
@@ -83,7 +83,7 @@ const worldCharacters = <StoryCharacter>[
     name: 'Momotaro',
     origin: 'Japanese Folklore',
     era: 'Edo Period Tales',
-    imageEmoji: 'ðŸ‘',
+    imageEmoji: '\u{1F351}',
     description: 'The Peach Boy born to defeat ogres and bring peace.',
     traits: 'Heroic • Kind • Adventurous',
     story:
@@ -95,7 +95,7 @@ const worldCharacters = <StoryCharacter>[
     name: 'Tenali Rama',
     origin: 'Indian Folklore',
     era: 'Vijayanagara Empire',
-    imageEmoji: 'ðŸª”',
+    imageEmoji: '\u{1FA94}',
     description: 'The witty poet and advisor known for his clever solutions.',
     traits: 'Witty • Wise • Humorous',
     story:

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import '../data/quiz_questions.dart';
 
 typedef QuizCompletionCallback = void Function(String category, int score, int total);
+typedef QuizDetailedCallback = void Function(String category, int score, int total, List<int> answers, List<QuizQuestion> asked);
 
 class QuizPage extends StatefulWidget {
   final bool embedded;
   final QuizCompletionCallback? onQuizCompleted;
+  final QuizDetailedCallback? onQuizDetailedResult;
 
-  const QuizPage({super.key, this.embedded = false, this.onQuizCompleted});
+  const QuizPage({super.key, this.embedded = false, this.onQuizCompleted, this.onQuizDetailedResult});
 
   @override
   State<QuizPage> createState() => _QuizPageState();
@@ -58,6 +60,13 @@ class _QuizPageState extends State<QuizPage> {
     if (selectedAnswer == null) return;
     if (current + 1 >= questions.length) {
       widget.onQuizCompleted?.call(selectedCategory, score, questions.length);
+      widget.onQuizDetailedResult?.call(
+        selectedCategory,
+        score,
+        questions.length,
+        answers.map((e) => e ?? -1).toList(),
+        List<QuizQuestion>.from(questions),
+      );
       setState(() => stage = 2);
     } else {
       setState(() => current++);
@@ -142,7 +151,7 @@ class _QuizPageState extends State<QuizPage> {
             }).toList(),
           ),
           const SizedBox(height: 18),
-          Text('$count multiple-choice questions • Instant feedback • Full score summary', style: const TextStyle(fontSize: 13, color: Colors.black54)),
+          Text('$count multiple-choice questions \u{2022} Instant feedback \u{2022} Full score summary', style: const TextStyle(fontSize: 13, color: Colors.black54)),
           const SizedBox(height: 24),
           FilledButton.icon(
             key: const Key('quizStartButton'),
@@ -316,7 +325,7 @@ class _QuizPageState extends State<QuizPage> {
                 const Text('Quiz Results', style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 Text('$score / $total', key: const Key('quizFinalScore'), style: const TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w900)),
-                Text('$pct% • $selectedCategory', style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+                Text('$pct% \u{2022} $selectedCategory', style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 10),
                 Text(performanceFeedback, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 13.5, height: 1.4)),
               ],

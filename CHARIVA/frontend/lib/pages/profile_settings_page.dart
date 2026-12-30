@@ -17,6 +17,56 @@ class ProfileSettingsPage extends StatefulWidget {
 
 class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
   final _app = AppState.instance;
+  late final TextEditingController _backendUrlController;
+  String _syncResult = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _backendUrlController = TextEditingController(text: _app.backendUrl);
+  }
+
+  @override
+  void dispose() {
+    _backendUrlController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _runBackendSync() async {
+    FocusScope.of(context).unfocus();
+    try {
+      final msg = await _app.syncBackendNow();
+      if (!mounted) return;
+      setState(() => _syncResult = msg);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } catch (e) {
+      if (!mounted) return;
+      const msg = 'Backend unreachable — local data preserved';
+      setState(() => _syncResult = msg);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(msg)));
+    }
+  }
+
+  Future<void> _pullServerPrefs() async {
+    final delegate = _app.syncDelegate;
+    if (delegate == null) return;
+    try {
+      final msg = await delegate.pullPreferences();
+      if (!mounted) return;
+      setState(() => _syncResult = msg);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not load server preferences')));
+    }
+  }
+
+  void _applyBackendUrl() {
+    _app.setBackendUrl(_backendUrlController.text);
+    FocusScope.of(context).unfocus();
+    setState(() => _syncResult = 'Server URL updated: ${_app.effectiveBackendUrl}');
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Server URL saved')));
+  }
 
   Future<void> _editName(BuildContext context) async {
     final controller = TextEditingController(text: _app.guestName);
@@ -205,6 +255,90 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
             ),
             const SizedBox(height: 16),
 
+            // Backend REST API Server Card
+            _sectionCard(
+              title: 'Backend Server (C++ REST API)',
+              icon: Icons.cloud_sync_outlined,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      _app.backendConnected ? Icons.cloud_done : Icons.cloud_off,
+                      size: 20,
+                      color: _app.backendConnected ? Colors.green.shade700 : Colors.grey.shade600,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _app.backendSyncing
+                            ? 'Syncing with backend...'
+                            : (_app.backendConnected ? 'Backend Connected' : _app.backendStatusMessage),
+                        key: const Key('backendStatusText'),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Colors.black87),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Active URL: ${_app.effectiveBackendUrl}',
+                  key: const Key('backendActiveUrlText'),
+                  style: const TextStyle(fontSize: 11.5, color: Colors.black54),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Server characters: ${_app.serverCharacterCount} | Server quiz scores: ${_app.serverQuizScores.length}',
+                  key: const Key('backendServerCountsText'),
+                  style: const TextStyle(fontSize: 11.5, color: Colors.black54),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  key: const Key('backendUrlField'),
+                  controller: _backendUrlController,
+                  style: const TextStyle(fontSize: 13),
+                  decoration: const InputDecoration(
+                    labelText: 'Backend Base URL (blank = auto)',
+                    hintText: 'http://127.0.0.1:8081',
+                    isDense: true,
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton(
+                      key: const Key('backendUrlSaveButton'),
+                      onPressed: _applyBackendUrl,
+                      child: const Text('Save URL', style: TextStyle(fontSize: 12)),
+                    ),
+                    FilledButton.icon(
+                      key: const Key('backendSyncNowButton'),
+                      style: FilledButton.styleFrom(backgroundColor: const Color(0xFF8B3A2E)),
+                      onPressed: _app.backendSyncing ? null : _runBackendSync,
+                      icon: const Icon(Icons.sync, size: 16),
+                      label: const Text('Sync Now', style: TextStyle(fontSize: 12)),
+                    ),
+                    TextButton(
+                      key: const Key('backendPullPrefsButton'),
+                      onPressed: _pullServerPrefs,
+                      child: const Text('Load Server Prefs', style: TextStyle(fontSize: 12)),
+                    ),
+                  ],
+                ),
+                if (_syncResult.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _syncResult,
+                    key: const Key('backendSyncResultText'),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black87),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 16),
+
             // 3. Saved Activities
             _sectionCard(
               title: 'Saved Activities',
@@ -325,7 +459,7 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage> {
                         context,
                         MaterialPageRoute(
                           builder: (_) => QuizPage(
-                            onQuizCompleted: (cat, s, t) => _app.recordQuizResult(cat, s, t),
+                            onQuizDetailedResult: (cat, s, t, ans, qs) => _app.recordQuizResult(cat, s, t, answers: ans, asked: qs),
                           ),
                         ),
                       );

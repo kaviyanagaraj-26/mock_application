@@ -101,7 +101,7 @@ class _HomePageState extends State<HomePage> {
       context,
       CulturalPageRoute(
         page: QuizPage(
-          onQuizCompleted: (cat, s, t) => _app.recordQuizResult(cat, s, t),
+          onQuizDetailedResult: (cat, s, t, ans, qs) => _app.recordQuizResult(cat, s, t, answers: ans, asked: qs),
         ),
       ),
     );

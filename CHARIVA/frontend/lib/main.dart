@@ -1,10 +1,16 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:async';
+import 'package:flutter/material.dart';
 import 'pages/welcome_page.dart';
+import 'services/app_sync.dart';
 import 'state/app_state.dart';
 import 'theme/indian_theme.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  final app = AppState.instance;
+  AppSync.attachTo(app);
   runApp(const CharivaApp());
+  unawaited(app.syncBackendNow().then((_) {}, onError: (Object _) {}));
 }
 
 class CharivaApp extends StatelessWidget {
