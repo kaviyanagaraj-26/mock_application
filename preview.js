@@ -7,4 +7,4 @@ http.createServer((req,res)=>{
  let f=path.join(root,p==='/'?'index.html':p);
  if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()) f=path.join(root,'index.html');
  fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);res.end();return;}res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(d);});
-}).listen(8080,()=>console.log('CHARIVA preview: http://localhost:8080 serving '+root));
+}).listen(Number(process.env.PORT||8080),()=>console.log('CHARIVA preview: http://localhost:'+(process.env.PORT||8080)+' serving '+root));
