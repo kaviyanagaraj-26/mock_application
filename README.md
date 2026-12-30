@@ -1,8 +1,55 @@
-﻿<p align="center">
+<p align="center">
   <img src="docs/branding/chariva_icon.png" width="160" alt="CHARIVA Cultural Heritage App Logo" />
 </p>
 
 <h1 align="center">CHARIVA - Timeless Stories of Bharat &amp; the World</h1>
+
+## 1. Application Name
+**CHARIVA - Timeless Stories of Bharat & the World**
+
+CHARIVA is a cross-platform folklore and cultural storytelling mobile/web application that brings together legendary characters from Indian mythology, epics and folklore and from world traditions in one beautifully illustrated, easy-to-use app.
+
+## 2. Application ID
+- **Android Package / Application ID:** com.chariva.chariva
+- **Version:** 1.0.0 (Build 1, ersionCode 1)
+- **Platform targets:** Android (minSdk 24 / Android 7.0, targetSdk 36 / Android 16), Web (Flutter web release)
+
+## 3. Application Features
+- **Welcome & Guest Entry:** Cultural mandala welcome screen with one-tap **Continue as Guest** (no login required) and persistent guest name editing.
+- **Home Dashboard:** Branded CHARIVA hero banner, quick navigation, offline-ready status and featured/trending character discovery.
+- **39 Illustrated Characters:** 34 Indian mythology/epic/folklore characters and 5 world folklore characters with custom portraits, origin, category and rich storytelling content.
+- **Character Detail Pages:** Full story, cultural significance, key facts, symbols, moral, illustration variants, and reading controls (font size / comfortable reading).
+- **Search, Categories & Filters:** Search by name, origin or keyword; browse by cultural category (Mythology, Epics, Folklore, World) and open matching character cards instantly.
+- **Favourites & Bookmarks:** Save favourite characters and bookmark characters/stories for quick return in the Saved Collection.
+- **Saved Collection & Offline Library:** Dedicated Saved screen with offline-accessible cached story text/character snapshots; "Work Offline" toggle and connectivity indicator for reading without internet.
+- **Culture & Legends Quiz:** Category-based 10-question quizzes with instant feedback, score history, replay, and server-side grading through the C++ REST API.
+- **Guest Profile & Settings:** Dark/warm theme, font scale, language preference, notification toggles, saved activity, quiz history, reset preferences, and Backend Server (C++ REST API) configuration.
+- **About & App Version (inside APK):** Settings shows live app version/build (1.0.0 (Build 1)), package ID, your phone's Android version and supported Android range.
+- **Two-Way Backend Sync:** Background serialized sync pushes local favourites/bookmarks/preferences/quiz results to the C++ SQLite backend and merges server records without data loss; works offline when backend is unavailable.
+- **C++17 + SQLite REST Backend:** Local/cloud-hostable backend exposing /api/health, characters, favourites, bookmarks, quiz submit/history and preferences endpoints.
+- **Custom Cultural Branding:** Gold lotus-inside-temple-arch rangoli mandala launcher icon, Android adaptive/themed icons, maroon launch splash, and Indian cultural UI (rangoli, toran, lotus motifs, warm palette).
+- **Easy Distribution:** Universal Android APK (arm64-v8a, armeabi-v7a, x86_64), versioned APK, ZIP package for APK-blocking browsers, HTTPS GitHub Release links, QR download page, and one-click Windows launchers.
+
+## 4. End Users
+- **Students and young learners** exploring Indian and world folklore, mythology and moral stories in an engaging visual format.
+- **Parents and families** looking for culturally rich, child-friendly storytelling content to read together.
+- **Teachers and educators** using character stories, cultural context and quizzes as classroom learning aids.
+- **Culture and heritage enthusiasts** who want quick access to legends from Bharat and around the world.
+- **General mobile users** who want an offline-capable story app that works on almost any Android phone (Android 7.0+).
+
+## 5. Technical Flow
+1. **App launch:** Android launcher opens com.chariva.chariva.MainActivity (Flutter embedding v2). The Flutter app boots from lib/main.dart, initializes AppState and loads persisted local data (guest name, preferences, favourites, bookmarks, quiz history, cached offline library).
+2. **Welcome / guest entry:** WelcomePage shows the CHARIVA cultural welcome screen. User taps **Continue as Guest** (or edits guest name) and enters HomePage.
+3. **Content rendering:** HomePage reads the bundled 39-character catalog from lib/data/characters_data.dart (and bundled portrait assets in ssets/images/) and renders search, category filters, featured characters and navigation cards.
+4. **Character exploration:** Selecting a character opens CharacterDetailPage, which displays portrait, origin/category, story, cultural significance, facts, symbols and moral. User actions (favourite/bookmark/view) update AppState.
+5. **Local persistence & offline mode:** AppState persists user data through the platform storage layer (local_store_io.dart on mobile/desktop, web-safe store on web). OfflineLibrary caches character/story snapshots so Saved/reading flows work without internet.
+6. **Quiz flow:** QuizPage loads category questions, accepts answers, computes/shows results, stores quiz history locally, and can submit answers to backend POST /api/quizzes/<id>/submit for server-side scoring.
+7. **Backend sync (two-way):** AppSync/ApiService send local changes to the C++ REST API (/api/favourites, /api/bookmarks, /api/preferences, /api/quizzes/results) and pull/merge server records (/api/characters, /api/quiz-scores, /api/preferences?user=guest). Sync is serialized, non-blocking and falls back gracefully when offline.
+8. **C++ REST backend:** chariva_backend.exe (main.cpp + http_server.hpp + db_store.hpp) serves JSON APIs on port 8081 (configurable PORT/CHARIVA_API_PORT) and stores data in SQLite (CHARIVA/database/chariva.db, schema/seed SQL). Health endpoint: GET /api/health.
+9. **Web preview / deployment:** Flutter web release is built to CHARIVA/build/web and served locally by preview.js (START_FRONTEND.bat/START_APP.bat). Backend can be containerized via Dockerfile and deployed behind HTTPS using ender.yaml / Caddyfile.
+10. **Android packaging:** Flutter Android release builds a universal signed APK (com.chariva.chariva, v1.0.0+1, minSdk 24, targetSdk 36, arm64-v8a/armeabi-v7a/x86_64). The APK is distributed as direct APK and ZIP via GitHub Releases and the GitHub Pages QR download page.
+
+---
 
 CHARIVA is a cross-platform folklore and cultural storytelling app built with **Flutter** (Dart frontend) and a **C++17 + SQLite** REST backend. It features 39 legendary characters from Indian and world traditions, illustrated portraits, cultural lore, quizzes, offline support, and two-way cloud/local backend synchronisation.
 
