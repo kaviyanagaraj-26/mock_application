@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/character.dart';
 import '../state/app_state.dart';
 import '../utils/character_search.dart';
+import '../utils/category_filters.dart';
 import 'detail_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -16,7 +17,22 @@ class _HomePageState extends State<HomePage> {
   final TextEditingController _searchController = TextEditingController();
   String query = '';
   String selectedCategory = 'All';
+  String selectedClassification = 'All';
+  String selectedRegion = 'All';
   int selectedIndex = 0;
+
+  bool get hasActiveFilters =>
+      selectedCategory != 'All' || selectedClassification != 'All' || selectedRegion != 'All';
+
+  void _resetFilters() {
+    _searchController.clear();
+    setState(() {
+      query = '';
+      selectedCategory = 'All';
+      selectedClassification = 'All';
+      selectedRegion = 'All';
+    });
+  }
 
   @override
   void dispose() {
@@ -41,7 +57,9 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       selectedIndex = i;
       query = '';
-      if (i != 1) selectedCategory = 'All';
+      selectedCategory = 'All';
+      selectedClassification = 'All';
+      selectedRegion = 'All';
     });
   }
 
@@ -49,8 +67,13 @@ class _HomePageState extends State<HomePage> {
     final pool = selectedIndex == 2
         ? characters.where((c) => _app.favorites.contains(c.id)).toList()
         : characters;
-    final searched = query.trim().isEmpty ? pool : searchCharacters(query, pool: pool);
-    return searched.where((c) => selectedCategory == 'All' || c.category == selectedCategory).toList();
+    return filterByTaxonomy(
+      category: selectedCategory,
+      classification: selectedClassification,
+      region: selectedRegion,
+      query: query,
+      pool: pool,
+    );
   }
 
   List<StoryCharacter> get searchResults => searchCharacters(query);
@@ -341,19 +364,44 @@ class _HomePageState extends State<HomePage> {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: categories.map((cat) {
+                children: mainCategoryFilters.map((cat) {
                   final sel = cat == selectedCategory;
                   return ChoiceChip(
-                    label: Text(cat),
+                    label: Text('${categoryLabel(cat)} (${countInCategory(cat)})', style: TextStyle(color: sel ? Colors.white : const Color(0xFF3B1F1A), fontWeight: FontWeight.w600, fontSize: 12)),
                     selected: sel,
                     onSelected: (_) => setState(() {
                       selectedCategory = cat;
+                      selectedClassification = 'All';
+                      selectedRegion = 'All';
                       if (cat != 'All') selectedIndex = 1;
                     }),
                     selectedColor: const Color(0xFF8B3A2E),
-                    labelStyle: TextStyle(color: sel ? Colors.white : const Color(0xFF3B1F1A), fontWeight: FontWeight.w600, fontSize: 12),
                   );
                 }).toList(),
+              ),
+              const SizedBox(height: 14),
+              const Text('Cultural Classification', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF3B1F1A))),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 36,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: culturalClassifications.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (_, i) {
+                    final cl = culturalClassifications[i];
+                    final sel = selectedClassification == cl;
+                    return ChoiceChip(
+                      label: Text(cl, style: TextStyle(fontSize: 12, color: sel ? Colors.white : const Color(0xFF3B1F1A))),
+                      selected: sel,
+                      selectedColor: const Color(0xFF0E7C7B),
+                      onSelected: (_) => setState(() {
+                        selectedClassification = cl;
+                        if (cl != 'All') selectedIndex = 1;
+                      }),
+                    );
+                  },
+                ),
               ),
               const SizedBox(height: 22),
               const _SectionTitle(title: 'Featured Characters'),
@@ -467,6 +515,7 @@ class _HomePageState extends State<HomePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (selectedIndex != 0) _buildTaxonomyFilters(),
         Padding(
           padding: EdgeInsets.fromLTRB(pad, 6, pad, 4),
           child: Wrap(
@@ -483,8 +532,13 @@ class _HomePageState extends State<HomePage> {
               ),
               if (hasSearch)
                 ActionChip(
-                  label: const Text('Clear', style: TextStyle(fontSize: 11)),
+                  label: const Text('Clear search', style: TextStyle(fontSize: 11)),
                   onPressed: () => _setQuery(''),
+                ),
+              if (hasActiveFilters)
+                ActionChip(
+                  label: const Text('Reset filters', style: TextStyle(fontSize: 11)),
+                  onPressed: _resetFilters,
                 ),
             ],
           ),
@@ -517,6 +571,53 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Widget _buildTaxonomyFilters() {
+    Widget row(String label, List<String> values, String current, ValueChanged<String> onTap,
+        {bool counts = false, Color activeColor = const Color(0xFF8B3A2E)}) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(
+          children: [
+            SizedBox(width: 66, child: Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.black54))),
+            Expanded(
+              child: SizedBox(
+                height: 34,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: values.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 6),
+                  itemBuilder: (_, i) {
+                    final v = values[i];
+                    final sel = v == current;
+                    return ChoiceChip(
+                      visualDensity: VisualDensity.compact,
+                      label: Text(counts ? '${categoryLabel(v)} (${countInCategory(v)})' : categoryLabel(v),
+                          style: TextStyle(fontSize: 11.5, color: sel ? Colors.white : const Color(0xFF3B1F1A))),
+                      selected: sel,
+                      selectedColor: activeColor,
+                      onSelected: (_) => onTap(v),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+      child: Column(
+        children: [
+          row('Category', mainCategoryFilters, selectedCategory, (v) => setState(() => selectedCategory = v), counts: true),
+          row('Class', culturalClassifications, selectedClassification, (v) => setState(() => selectedClassification = v), activeColor: const Color(0xFF0E7C7B)),
+          row('Region', regionFilters, selectedRegion, (v) => setState(() => selectedRegion = v), activeColor: const Color(0xFFD97706)),
+        ],
+      ),
+    );
+  }
+
   Widget _buildEmptySearch(bool hasSearch) {
     return Center(
       child: Padding(
@@ -527,7 +628,7 @@ class _HomePageState extends State<HomePage> {
             const Icon(Icons.search_off, size: 48, color: Color(0xFF8B3A2E)),
             const SizedBox(height: 12),
             Text(
-              hasSearch ? 'No characters found for "${query.trim()}"' : 'No favourites yet',
+              hasSearch ? 'No characters found for "${query.trim()}"' : (hasActiveFilters && selectedIndex != 2 ? 'No characters match the selected filters' : 'No favourites yet'),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
@@ -540,9 +641,9 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 14),
               FilledButton.icon(
-                onPressed: () => _setQuery(''),
+                onPressed: hasSearch ? () => _setQuery('') : _resetFilters,
                 icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('Clear Search'),
+                label: Text(hasSearch ? 'Clear Search' : 'Reset Filters'),
               ),
             ],
           ],
