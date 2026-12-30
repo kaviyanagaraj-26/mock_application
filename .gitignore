@@ -13,3 +13,6 @@ CHARIVA/build/*.exe
 CHARIVA/build/web/
 CHARIVA/frontend/build/
 CHARIVA/frontend/.dart_tool/
+/CHARIVA/release/CHARIVA-Android-*.apk
+/CHARIVA/release/CHARIVA-Android-*.zip
+/CHARIVA/release/READ-ME-INSTALL.txt

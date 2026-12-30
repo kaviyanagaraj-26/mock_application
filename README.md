@@ -15,7 +15,9 @@ CHARIVA is a cross-platform folklore and cultural storytelling app built with **
 | Resource | Link |
 | --- | --- |
 | **Public APK Download Page (QR destination)** | https://kaviyanagaraj-26.github.io/mock_application/ |
-| **Direct APK Download (HTTPS)** | https://github.com/kaviyanagaraj-26/mock_application/releases/download/v1.0.0/chariva-release.apk |
+| **Versioned APK Download (HTTPS)** | https://github.com/kaviyanagaraj-26/mock_application/releases/download/v1.0.0/CHARIVA-Android-v1.0.0.apk |
+| **APK inside ZIP (~24.6 MB, for browsers that block `.apk`)** | https://github.com/kaviyanagaraj-26/mock_application/releases/download/v1.0.0/CHARIVA-Android-v1.0.0.zip |
+| **Direct APK Download (original filename)** | https://github.com/kaviyanagaraj-26/mock_application/releases/download/v1.0.0/chariva-release.apk |
 | **Repository APK binary** | [`CHARIVA/release/chariva-release.apk`](CHARIVA/release/chariva-release.apk) |
 | **GitHub Release page** | https://github.com/kaviyanagaraj-26/mock_application/releases/tag/v1.0.0 |
 
@@ -29,16 +31,18 @@ QR target URL: `https://kaviyanagaraj-26.github.io/mock_application/` (verified 
 
 - **Minimum Android:** Android 7.0 (API 24, `minSdkVersion 24`) through Android 16 (`targetSdkVersion 36`) - covers ~99.6% of active Android devices.
 - **Universal APK (all CPU architectures):** contains `arm64-v8a`, `armeabi-v7a` (32-bit ARM phones) and `x86_64` - one file installs on Samsung, Xiaomi/Redmi/Poco, OnePlus, Realme, Vivo, Oppo, Pixel, Motorola and tablets.
-- **Size:** ~51 MB. **Package ID:** `com.chariva.chariva`.
+- **Size:** ~51.6 MB direct APK (`CHARIVA-Android-v1.0.0.apk`) or ~24.6 MB ZIP package (`CHARIVA-Android-v1.0.0.zip`). **Package ID:** `com.chariva.chariva`. **Version inside APK:** `1.0.0 (Build 1)`.
 - **Tested on a live Android device OS:** installed via `adb install` and launched successfully on an Android 15 (API 35) emulator.
 - **Custom heritage launcher icon & splash cover:** gold sacred lotus inside a South Indian temple mandapa arch encircled by a rangoli mandala on deep maroon. Applied to legacy launcher icons, Android adaptive icons (circle/squircle masks safe zone verified), Android 13+ themed monochrome icons, Android 12+ native splash screen and pre-Android 12 launch splash screen. Reproducible with `scripts/generate_app_icon.ps1`.
+- **Version info inside the APK:** open **Settings (Guest Profile & Settings) → About & App Version** to see App Version `1.0.0 (Build 1)`, package ID `com.chariva.chariva`, your phone's live Android version (e.g. `Android 15 (API 35)`), and supported Android range (`Min Android 7.0 (API 24) • Target Android 16 (API 36)`).
 
 #### Install Steps on Any Android Phone
 
-1. Open https://kaviyanagaraj-26.github.io/mock_application/ on your phone (or scan the QR above) and tap **Download Android APK**.
-2. Open the downloaded `chariva-release.apk` file from your notifications or **Files** app.
+1. Open https://kaviyanagaraj-26.github.io/mock_application/ on your phone (or scan the QR above) and tap **Download Android APK** (`CHARIVA-Android-v1.0.0.apk`).
+   - If your browser or messaging app blocks `.apk` files, tap **Download APK in ZIP** (`CHARIVA-Android-v1.0.0.zip`) instead, then open the ZIP in your phone's **Files** app and tap **Extract**. The APK and install instructions (`READ-ME-INSTALL.txt`) are inside.
+2. Open the downloaded `.apk` file from your notifications or **Files** app. (If Chrome warns "file might be harmful", tap **Download anyway**.)
 3. When Android asks, enable **Install unknown apps** for your browser/file manager, go back and tap **Install**.
-4. Alternatively with USB debugging enabled, run: `adb install -r chariva-release.apk`.
+4. Alternatively with USB debugging enabled, run: `adb install -r CHARIVA-Android-v1.0.0.apk`.
 
 #### Connecting the Mobile App to the Backend
 
@@ -155,7 +159,7 @@ The backend is self-contained in a multi-stage `Dockerfile` (Ubuntu 22.04, `g++`
 
 ## Testing
 
-42 automated tests covering welcome, dashboard, search, categories, character detail, saved collections, offline library, settings, quizzes, and full two-way REST backend integration (with a stateful mock backend):
+43 automated tests covering welcome, dashboard, search, categories, character detail, saved collections, offline library, settings, quizzes, and full two-way REST backend integration (with a stateful mock backend):
 
 ```powershell
 cd CHARIVA\frontend
