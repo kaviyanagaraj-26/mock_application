@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 class LocalStore {
-  static File get _file => File('${Directory.systemTemp.path}${Platform.pathSeparator}chariva_offline_store.json');
+  static final String _isolateTag = '${DateTime.now().microsecondsSinceEpoch}_${identityHashCode(LocalStore)}';
+
+  static File get _file => File('${Directory.systemTemp.path}${Platform.pathSeparator}chariva_offline_store_$_isolateTag.json');
 
   static Map<String, dynamic> _all() {
     try {

@@ -5,6 +5,7 @@ import '../utils/character_search.dart';
 import '../utils/category_filters.dart';
 import 'detail_page.dart';
 import 'saved_collection_page.dart';
+import 'quiz_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -93,36 +94,9 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _showQuiz(BuildContext context) {
-    final qs = characters.take(3).toList();
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Quick Culture Quiz', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              for (final c in qs)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Text(c.imageEmoji, style: const TextStyle(fontSize: 28)),
-                  title: Text('Which tradition does ${c.name} belong to?'),
-                  subtitle: Text(c.origin, style: TextStyle(color: c.color, fontWeight: FontWeight.w600)),
-                ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
-              ),
-            ],
-          ),
-        ),
-      ),
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const QuizPage()),
     );
   }
 
@@ -215,6 +189,11 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
                 actions: [
+                  IconButton(
+                    tooltip: 'Culture Quiz',
+                    icon: const Icon(Icons.quiz_outlined),
+                    onPressed: () => _showQuiz(context),
+                  ),
                   IconButton(
                     tooltip: 'Saved collection',
                     icon: const Icon(Icons.collections_bookmark_outlined),
