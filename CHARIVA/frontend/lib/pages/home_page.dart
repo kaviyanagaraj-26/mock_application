@@ -6,6 +6,7 @@ import '../utils/category_filters.dart';
 import 'detail_page.dart';
 import 'saved_collection_page.dart';
 import 'quiz_page.dart';
+import 'profile_settings_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -96,8 +97,21 @@ class _HomePageState extends State<HomePage> {
   void _showQuiz(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const QuizPage()),
+      MaterialPageRoute(
+        builder: (_) => QuizPage(
+          onQuizCompleted: (cat, s, t) => _app.recordQuizResult(cat, s, t),
+        ),
+      ),
     );
+  }
+
+  void _openSettings() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ProfileSettingsPage()),
+    ).then((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -199,14 +213,24 @@ class _HomePageState extends State<HomePage> {
                     icon: const Icon(Icons.collections_bookmark_outlined),
                     onPressed: () => _selectTab(2),
                   ),
+                  IconButton(
+                    tooltip: 'Settings',
+                    icon: const Icon(Icons.settings_outlined),
+                    onPressed: _openSettings,
+                  ),
                   Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                    child: Chip(
-                      avatar: const CircleAvatar(backgroundColor: Color(0xFFD9A441), child: Text('G', style: TextStyle(fontSize: 12, color: Colors.white))),
-                      label: Text(_app.isGuest ? 'Guest' : 'User', style: const TextStyle(fontSize: 12)),
-                      backgroundColor: Colors.white.withValues(alpha: 0.15),
-                      labelStyle: const TextStyle(color: Colors.white),
-                      side: BorderSide.none,
+                    padding: const EdgeInsets.only(right: 10),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: _openSettings,
+                      child: Chip(
+                        avatar: CircleAvatar(backgroundColor: const Color(0xFFD9A441), radius: 10, child: Text(_app.guestName.isNotEmpty ? _app.guestName[0].toUpperCase() : 'G', style: const TextStyle(fontSize: 10, color: Colors.white))),
+                        label: Text(_app.guestName, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
+                        backgroundColor: Colors.white.withValues(alpha: 0.15),
+                        labelStyle: const TextStyle(color: Colors.white),
+                        side: BorderSide.none,
+                        visualDensity: VisualDensity.compact,
+                      ),
                     ),
                   ),
                 ],
@@ -654,7 +678,7 @@ class _HomePageState extends State<HomePage> {
                 crossAxisCount: cols,
                 crossAxisSpacing: 14,
                 mainAxisSpacing: 12,
-                mainAxisExtent: cols == 1 ? 146 : 164,
+                mainAxisExtent: _app.compactCards ? (cols == 1 ? 120 : 130) : (cols == 1 ? 146 : 164),
               ),
               itemCount: items.length,
               itemBuilder: (_, i) => _CharacterCard(

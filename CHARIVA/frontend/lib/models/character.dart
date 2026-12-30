@@ -111,4 +111,6 @@ final List<StoryCharacter> characters = <StoryCharacter>[
   ...indianCharacters,
 ];
 
+final List<StoryCharacter> allCharacters = characters;
+
 
