@@ -4,6 +4,7 @@ import '../state/app_state.dart';
 import '../utils/character_search.dart';
 import '../utils/category_filters.dart';
 import 'detail_page.dart';
+import 'saved_collection_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -134,7 +135,7 @@ class _HomePageState extends State<HomePage> {
           builder: (context, c) {
             final wide = c.maxWidth >= 640;
             final railExtended = c.maxWidth >= 1024;
-            final titles = ['Dashboard', 'Explore Stories', 'My Favourites'];
+            final titles = ['Dashboard', 'Explore Stories', 'Saved Collection'];
 
             final content = SafeArea(
               child: Column(
@@ -183,9 +184,9 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   Expanded(
-                    child: selectedIndex == 0 && query.trim().isEmpty
-                        ? _buildDashboard(wide)
-                        : _buildResultsView(wide),
+                    child: selectedIndex == 2
+                        ? SavedCollectionPage(embedded: true, onExplore: () => _selectTab(1))
+                        : (selectedIndex == 0 && query.trim().isEmpty ? _buildDashboard(wide) : _buildResultsView(wide)),
                   ),
                 ],
               ),
@@ -214,6 +215,11 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
                 actions: [
+                  IconButton(
+                    tooltip: 'Saved collection',
+                    icon: const Icon(Icons.collections_bookmark_outlined),
+                    onPressed: () => _selectTab(2),
+                  ),
                   Padding(
                     padding: const EdgeInsets.only(right: 12),
                     child: Chip(
@@ -238,7 +244,7 @@ class _HomePageState extends State<HomePage> {
                           destinations: const [
                             NavigationRailDestination(icon: Icon(Icons.space_dashboard_outlined), selectedIcon: Icon(Icons.space_dashboard), label: Text('Dashboard')),
                             NavigationRailDestination(icon: Icon(Icons.auto_stories_outlined), selectedIcon: Icon(Icons.auto_stories), label: Text('Stories')),
-                            NavigationRailDestination(icon: Icon(Icons.favorite_outline), selectedIcon: Icon(Icons.favorite), label: Text('Favourites')),
+                            NavigationRailDestination(icon: Icon(Icons.bookmark_outline), selectedIcon: Icon(Icons.collections_bookmark), label: Text('Saved')),
                           ],
                         ),
                         const VerticalDivider(width: 1, thickness: 1),
@@ -254,7 +260,7 @@ class _HomePageState extends State<HomePage> {
                       destinations: const [
                         NavigationDestination(icon: Icon(Icons.space_dashboard_outlined), selectedIcon: Icon(Icons.space_dashboard), label: 'Dashboard'),
                         NavigationDestination(icon: Icon(Icons.auto_stories_outlined), selectedIcon: Icon(Icons.auto_stories), label: 'Stories'),
-                        NavigationDestination(icon: Icon(Icons.favorite_outline), selectedIcon: Icon(Icons.favorite), label: 'Favourites'),
+                        NavigationDestination(icon: Icon(Icons.bookmark_outline), selectedIcon: Icon(Icons.collections_bookmark), label: 'Saved'),
                       ],
                     ),
             );
