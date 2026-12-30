@@ -1,4 +1,8 @@
-﻿# CHARIVA - Timeless Stories of Bharat & the World
+﻿<p align="center">
+  <img src="docs/branding/chariva_icon.png" width="160" alt="CHARIVA Cultural Heritage App Logo" />
+</p>
+
+<h1 align="center">CHARIVA - Timeless Stories of Bharat &amp; the World</h1>
 
 CHARIVA is a cross-platform folklore and cultural storytelling app built with **Flutter** (Dart frontend) and a **C++17 + SQLite** REST backend. It features 39 legendary characters from Indian and world traditions, illustrated portraits, cultural lore, quizzes, offline support, and two-way cloud/local backend synchronisation.
 
@@ -27,6 +31,7 @@ QR target URL: `https://kaviyanagaraj-26.github.io/mock_application/` (verified 
 - **Universal APK (all CPU architectures):** contains `arm64-v8a`, `armeabi-v7a` (32-bit ARM phones) and `x86_64` - one file installs on Samsung, Xiaomi/Redmi/Poco, OnePlus, Realme, Vivo, Oppo, Pixel, Motorola and tablets.
 - **Size:** ~51 MB. **Package ID:** `com.chariva.chariva`.
 - **Tested on a live Android device OS:** installed via `adb install` and launched successfully on an Android 15 (API 35) emulator.
+- **Custom heritage launcher icon & splash cover:** gold sacred lotus inside a South Indian temple mandapa arch encircled by a rangoli mandala on deep maroon. Applied to legacy launcher icons, Android adaptive icons (circle/squircle masks safe zone verified), Android 13+ themed monochrome icons, Android 12+ native splash screen and pre-Android 12 launch splash screen. Reproducible with `scripts/generate_app_icon.ps1`.
 
 #### Install Steps on Any Android Phone
 
