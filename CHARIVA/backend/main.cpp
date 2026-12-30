@@ -1,7 +1,7 @@
-#include <cstdlib>
+﻿#include <cstdlib>
 #include <iostream>
 #include "http_server.hpp"
-#include "store.hpp"
+#include "db_store.hpp"
 
 using namespace chv;
 
@@ -23,11 +23,10 @@ int main(int argc, char** argv) {
     const char* envPort = std::getenv("CHARIVA_API_PORT");
     if (envPort && std::atoi(envPort) > 0) port = std::atoi(envPort);
 
-    std::string stateFile = "chariva_state.json";
-    const char* envState = std::getenv("CHARIVA_STATE_FILE");
-    if (envState) stateFile = envState;
-
-    Store store(stateFile);
+    std::string dbPath = argc > 2 ? argv[2] : "chariva.db";
+    const char* envDb = std::getenv("CHARIVA_DB");
+    if (envDb) dbPath = envDb;
+    DbStore store(dbPath);
 
     HttpServer::run(port, [&store](const Request& req) -> Response {
         auto seg = splitPath(req.path);
@@ -51,6 +50,15 @@ int main(int argc, char** argv) {
         Json body = Json::makeObject();
         if (!req.body.empty() && req.method != "GET") {
             try { body = Json::parse(req.body); } catch (...) { return jsonRes(400, errJson("Invalid JSON body")); }
+        }
+
+        // Preferences & Quiz Scores
+        if (res == "preferences") {
+            if (req.method == "GET") return jsonRes(200, store.getPreferences());
+            if (req.method == "PUT" || req.method == "POST" || req.method == "PATCH") return jsonRes(200, store.updatePreferences(body));
+        }
+        if (res == "quiz-scores" || res == "quiz_scores") {
+            if (req.method == "GET") return jsonRes(200, store.listQuizScores());
         }
 
         // Characters
@@ -119,6 +127,7 @@ int main(int argc, char** argv) {
                 }
             } else if (seg.size() == 3) {
                 int cid = std::atoi(seg[2].c_str());
+                if (req.method == "POST") return jsonRes(201, store.addFavourite(cid));
                 if (req.method == "DELETE") return jsonRes(store.removeFavourite(cid) ? 200 : 404, store.listFavourites());
             } else if (seg.size() == 4 && seg[3] == "toggle" && req.method == "POST") {
                 return jsonRes(200, store.toggleFavourite(std::atoi(seg[2].c_str())));
@@ -175,3 +184,4 @@ int main(int argc, char** argv) {
 
     return 0;
 }
+

@@ -29,3 +29,8 @@ Base URL: `http://localhost:8081`
 | POST | `/api/quizzes/{id}/submit` | Grade quiz `{answers:[...]}` -> `{score, total, percentage}` |
 
 CORS is enabled (`Access-Control-Allow-Origin: *`). Prompt 4 stores state in JSON (`CHARIVA_STATE_FILE`); Prompt 5 migrates persistence to SQLite.
+
+## SQLite Persistence (Prompt 5)
+All data is stored in SQLite (CHARIVA/database/chariva.db, schema in CHARIVA/database/schema.sql) across 7 tables: characters, stories, avourites, ookmarks, quizzes, user_preferences, quiz_scores. DB path configurable via env CHARIVA_DB.
+- GET/PUT /api/preferences - read or merge user preferences (theme, fontScale, language, guestMode, notifications).
+- GET /api/quiz-scores - list persisted quiz attempts; every POST /api/quizzes/{id}/submit records a score row.
