@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../models/character.dart';
+import '../state/app_state.dart';
 
 class DetailPage extends StatefulWidget {
   final StoryCharacter character;
@@ -24,6 +25,7 @@ class _DetailPageState extends State<DetailPage> {
   void initState() {
     super.initState();
     fav = widget.isFavorite;
+    AppState.instance.markViewed(widget.character.id);
   }
 
   @override
@@ -205,3 +207,4 @@ class _QuoteCard extends StatelessWidget {
     );
   }
 }
+

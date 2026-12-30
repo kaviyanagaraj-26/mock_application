@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+﻿import 'package:flutter/foundation.dart';
 
 class AppState extends ChangeNotifier {
   AppState._();
@@ -7,7 +7,7 @@ class AppState extends ChangeNotifier {
   bool isGuest = true;
   String guestName = 'Guest';
   final Set<String> favorites = {};
-  final List<String> recentIds = [];
+  final List<String> recentIds = ['2', '1', '3'];
 
   void continueAsGuest() {
     isGuest = true;
@@ -30,3 +30,4 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 }
+
