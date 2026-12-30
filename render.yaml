@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: chariva-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: CHARIVA_DB
+        value: /var/data/chariva.db
+    disk:
+      name: chariva-db
+      mountPath: /var/data
+      sizeGB: 1

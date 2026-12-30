@@ -22,6 +22,8 @@ int main(int argc, char** argv) {
     int port = argc > 1 ? std::atoi(argv[1]) : 8081;
     const char* envPort = std::getenv("CHARIVA_API_PORT");
     if (envPort && std::atoi(envPort) > 0) port = std::atoi(envPort);
+    const char* cloudPort = std::getenv("PORT");
+    if (cloudPort && std::atoi(cloudPort) > 0) port = std::atoi(cloudPort);
 
     std::string dbPath = argc > 2 ? argv[2] : "chariva.db";
     const char* envDb = std::getenv("CHARIVA_DB");

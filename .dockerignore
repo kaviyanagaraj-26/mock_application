@@ -1,0 +1,4 @@
+**
+!CHARIVA/backend/**
+!CHARIVA/backend/*.cpp
+!CHARIVA/backend/*.hpp
