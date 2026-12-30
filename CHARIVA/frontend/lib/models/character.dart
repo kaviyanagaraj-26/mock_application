@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+import '../data/indian_characters.dart';
 
 class StoryCharacter {
   final String id;
@@ -11,6 +12,7 @@ class StoryCharacter {
   final String story;
   final Color color;
   final String category;
+  final String background;
 
   const StoryCharacter({
     required this.id,
@@ -22,11 +24,12 @@ class StoryCharacter {
     required this.traits,
     required this.story,
     required this.color,
-    this.category = 'Folklore',
+    this.category = 'World',
+    this.background = '',
   });
 }
 
-const characters = <StoryCharacter>[
+const worldCharacters = <StoryCharacter>[
   StoryCharacter(
     id: '1',
     name: 'Anansi',
@@ -100,4 +103,12 @@ const characters = <StoryCharacter>[
     color: Color(0xFFEA580C),
   ),
 ];
+
+String imageAssetFor(String id) => 'assets/images/char_$id.png';
+
+final List<StoryCharacter> characters = <StoryCharacter>[
+  ...worldCharacters.where((c) => c.name != 'Tenali Rama'),
+  ...indianCharacters,
+];
+
 
