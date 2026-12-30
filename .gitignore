@@ -2,7 +2,11 @@
 *.exe
 backend/*.exe
 
-CHARIVA/frontend/android/
+local.properties
+**/local.properties
+**/.gradle/
+*.pid
+CHARIVA/frontend/android/.idea/
 CHARIVA/frontend/local.properties
 
 CHARIVA/database/state.json
