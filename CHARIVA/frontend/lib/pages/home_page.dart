@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/character.dart';
 import '../state/app_state.dart';
+import '../utils/character_search.dart';
 import 'detail_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -12,27 +13,47 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final _app = AppState.instance;
+  final TextEditingController _searchController = TextEditingController();
   String query = '';
   String selectedCategory = 'All';
   int selectedIndex = 0;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _setQuery(String value) {
+    if (_searchController.text != value) {
+      _searchController.value = TextEditingValue(text: value, selection: TextSelection.collapsed(offset: value.length));
+    }
+    setState(() => query = value);
+  }
 
   List<String> get categories {
     final set = <String>{'All', ...characters.map((c) => c.category)};
     return set.toList();
   }
 
-  List<StoryCharacter> get filtered {
-    return characters.where((c) {
-      final q = query.toLowerCase();
-      final matchQ = q.isEmpty ||
-          c.name.toLowerCase().contains(q) ||
-          c.origin.toLowerCase().contains(q) ||
-          c.traits.toLowerCase().contains(q);
-      final matchCat = selectedCategory == 'All' || c.category == selectedCategory;
-      if (selectedIndex == 2) return matchQ && _app.favorites.contains(c.id);
-      return matchQ && matchCat;
-    }).toList();
+  void _selectTab(int i) {
+    _searchController.clear();
+    setState(() {
+      selectedIndex = i;
+      query = '';
+      if (i != 1) selectedCategory = 'All';
+    });
   }
+
+  List<StoryCharacter> get filtered {
+    final pool = selectedIndex == 2
+        ? characters.where((c) => _app.favorites.contains(c.id)).toList()
+        : characters;
+    final searched = query.trim().isEmpty ? pool : searchCharacters(query, pool: pool);
+    return searched.where((c) => selectedCategory == 'All' || c.category == selectedCategory).toList();
+  }
+
+  List<StoryCharacter> get searchResults => searchCharacters(query);
 
   void openCharacter(StoryCharacter c) {
     Navigator.push(
@@ -115,13 +136,16 @@ class _HomePageState extends State<HomePage> {
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 600),
                         child: TextField(
-                          onChanged: (v) => setState(() => query = v),
+                          key: const Key('characterSearchField'),
+                          controller: _searchController,
+                          onChanged: _setQuery,
+                          onSubmitted: (_) => FocusScope.of(context).unfocus(),
                           textInputAction: TextInputAction.search,
                           decoration: InputDecoration(
-                            hintText: 'Search characters, origins, legends...',
+                            hintText: 'Search by name, origin, story or keyword...',
                             prefixIcon: const Icon(Icons.search),
                             suffixIcon: query.isNotEmpty
-                                ? IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(() => query = ''))
+                                ? IconButton(tooltip: 'Clear search', icon: const Icon(Icons.clear), onPressed: () => _setQuery(''))
                                 : null,
                             filled: true,
                             fillColor: Colors.white,
@@ -136,9 +160,9 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   Expanded(
-                    child: selectedIndex == 0
+                    child: selectedIndex == 0 && query.trim().isEmpty
                         ? _buildDashboard(wide)
-                        : _buildCharacterGrid(filtered, wide, emptyLabel: selectedIndex == 2 ? 'No favourites yet' : 'No stories found'),
+                        : _buildResultsView(wide),
                   ),
                 ],
               ),
@@ -186,7 +210,7 @@ class _HomePageState extends State<HomePage> {
                           backgroundColor: Colors.white,
                           extended: railExtended,
                           selectedIndex: selectedIndex,
-                          onDestinationSelected: (i) => setState(() { selectedIndex = i; query = ''; }),
+                          onDestinationSelected: _selectTab,
                           labelType: railExtended ? NavigationRailLabelType.none : NavigationRailLabelType.selected,
                           destinations: const [
                             NavigationRailDestination(icon: Icon(Icons.space_dashboard_outlined), selectedIcon: Icon(Icons.space_dashboard), label: Text('Dashboard')),
@@ -280,6 +304,7 @@ class _HomePageState extends State<HomePage> {
                           if (key == 'Quiz') {
                             _showQuiz(context);
                           } else {
+                            _searchController.clear();
                             setState(() {
                               selectedCategory = characters.any((c) => c.category == key) ? key : 'All';
                               selectedIndex = 1;
@@ -430,6 +455,97 @@ class _HomePageState extends State<HomePage> {
               _buildGridItems(characters.take(8).toList()),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResultsView(bool wide) {
+    final hasSearch = query.trim().isNotEmpty;
+    final items = hasSearch && selectedIndex == 0 ? searchResults : filtered;
+    final pad = wide ? 24.0 : 16.0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(pad, 6, pad, 4),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                hasSearch
+                    ? '${items.length} ${items.length == 1 ? 'result' : 'results'} for "${query.trim()}"'
+                    : '${items.length} ${items.length == 1 ? 'character' : 'characters'}${selectedCategory != 'All' ? ' in $selectedCategory' : ''}',
+                key: const Key('searchResultCount'),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF3B1F1A)),
+              ),
+              if (hasSearch)
+                ActionChip(
+                  label: const Text('Clear', style: TextStyle(fontSize: 11)),
+                  onPressed: () => _setQuery(''),
+                ),
+            ],
+          ),
+        ),
+        if (hasSearch)
+          Padding(
+            padding: EdgeInsets.fromLTRB(pad, 2, pad, 6),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: ['Hanuman', 'Wisdom', 'Maharashtra', 'Trickster', 'Flute'].map((s) {
+                return InkWell(
+                  onTap: () => _setQuery(s),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(color: const Color(0xFF8B3A2E).withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
+                    child: Text(s, style: const TextStyle(fontSize: 11, color: Color(0xFF8B3A2E), fontWeight: FontWeight.w600)),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        Expanded(
+          child: items.isEmpty
+              ? _buildEmptySearch(hasSearch)
+              : _buildCharacterGrid(items, wide, emptyLabel: selectedIndex == 2 ? 'No favourites yet' : 'No stories found'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmptySearch(bool hasSearch) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.search_off, size: 48, color: Color(0xFF8B3A2E)),
+            const SizedBox(height: 12),
+            Text(
+              hasSearch ? 'No characters found for "${query.trim()}"' : 'No favourites yet',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+            if (hasSearch) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Try a character name (Hanuman), origin (Maharashtra), story detail (peach) or keyword (wisdom).',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: Colors.black54),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: () => _setQuery(''),
+                icon: const Icon(Icons.refresh, size: 18),
+                label: const Text('Clear Search'),
+              ),
+            ],
+          ],
         ),
       ),
     );
