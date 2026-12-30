@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../state/app_state.dart';
+import '../theme/indian_theme.dart';
+import '../widgets/cultural_art.dart';
 import 'home_page.dart';
 
 class WelcomePage extends StatelessWidget {
@@ -9,7 +11,7 @@ class WelcomePage extends StatelessWidget {
   void _enterAsGuest(BuildContext context) {
     AppState.instance.continueAsGuest();
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const HomePage()),
+      CulturalPageRoute(page: const HomePage()),
     );
   }
 
@@ -68,6 +70,8 @@ class WelcomePage extends StatelessWidget {
                             'चरिवा  •  CHARIVA',
                             textAlign: TextAlign.center,
                             style: TextStyle(
+                              fontFamily: 'Georgia',
+                              fontFamilyFallback: IndianTypography.serifFallback,
                               color: Color(0xFFFFD166),
                               fontSize: 30,
                               fontWeight: FontWeight.w800,

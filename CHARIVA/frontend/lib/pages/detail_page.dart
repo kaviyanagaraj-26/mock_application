@@ -2,6 +2,8 @@
 import '../models/character.dart';
 import '../data/character_lore.dart';
 import '../state/app_state.dart';
+import '../theme/indian_theme.dart';
+import '../widgets/cultural_art.dart';
 
 class DetailPage extends StatefulWidget {
   final StoryCharacter character;
@@ -41,8 +43,8 @@ class _DetailPageState extends State<DetailPage> {
   void _openRelated(StoryCharacter c) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => DetailPage(
+      CulturalPageRoute(
+        page: DetailPage(
           character: c,
           isFavorite: AppState.instance.favorites.contains(c.id),
           onToggleFavorite: () => AppState.instance.toggleFavorite(c.id),
@@ -72,7 +74,7 @@ class _DetailPageState extends State<DetailPage> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8F3),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -82,7 +84,7 @@ class _DetailPageState extends State<DetailPage> {
                 SliverAppBar(
                   expandedHeight: wide ? 320 : 250,
                   pinned: true,
-                  backgroundColor: c.color,
+                  backgroundColor: IndianColors.deepMaroon,
                   foregroundColor: Colors.white,
                   actions: [
                     IconButton(
@@ -92,36 +94,50 @@ class _DetailPageState extends State<DetailPage> {
                     ),
                     IconButton(
                       tooltip: fav ? 'Remove favourite' : 'Add favourite',
-                      icon: Icon(fav ? Icons.favorite : Icons.favorite_border, color: fav ? Colors.pinkAccent : Colors.white),
+                      icon: Icon(fav ? Icons.favorite : Icons.favorite_border, color: fav ? const Color(0xFFFFD166) : Colors.white),
                       onPressed: () => _app.toggleFavorite(c.id),
                     ),
                   ],
                   flexibleSpace: FlexibleSpaceBar(
-                    title: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold)),
-                    background: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [c.color, c.color.withValues(alpha: 0.65)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                      ),
-                      child: SafeArea(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 54, 20, 44),
-                          child: Center(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(22),
+                    title: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: IndianTypography.serif(size: 19, color: Colors.white, weight: FontWeight.w800)),
+                    background: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(colors: [c.color, IndianColors.deepMaroon], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                          ),
+                        ),
+                        Positioned(
+                          right: -50,
+                          top: -40,
+                          child: IgnorePointer(
+                            child: SizedBox(width: 300, height: 300, child: CustomPaint(painter: const RangoliPainter(color: Color(0x2AF3D99B), petals: 12))),
+                          ),
+                        ),
+                        SafeArea(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 54, 20, 44),
+                            child: Center(
                               child: AspectRatio(
                                 aspectRatio: 1,
-                                child: Image.asset(
-                                  imageAssetFor(c.id),
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => Center(
-                                    child: Text(c.imageEmoji, style: const TextStyle(fontSize: 84)),
+                                child: EntranceFade(
+                                  child: ArchFrame(
+                                    borderWidth: 4,
+                                    child: Image.asset(
+                                      imageAssetFor(c.id),
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) => Center(
+                                        child: Text(c.imageEmoji, style: const TextStyle(fontSize: 84)),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
                 ),
@@ -445,7 +461,23 @@ class _ProfileHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF3B1F1A)));
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.auto_awesome, size: 17, color: IndianColors.saffron),
+            const SizedBox(width: 7),
+            Flexible(
+              child: Text(title, style: IndianTypography.serif(size: 18.5, weight: FontWeight.w800, color: isDark ? const Color(0xFFF7EBD9) : IndianColors.tanjoreInk)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 5),
+        Container(height: 1.5, width: 70, decoration: BoxDecoration(gradient: const LinearGradient(colors: [IndianColors.saffron, IndianColors.lightGold]), borderRadius: BorderRadius.circular(2))),
+      ],
+    );
   }
 }
 
@@ -471,37 +503,47 @@ class _StoryCard extends StatelessWidget {
     final minutes = (story.split(' ').length / 180).ceil().clamp(1, 30);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFDF8),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE6C98B), width: 1.5),
+        gradient: const LinearGradient(colors: IndianColors.tanjoreGold, begin: Alignment.topLeft, end: Alignment.bottomRight),
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.auto_stories, color: color, size: 22),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text('Traditional Story', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF3B1F1A))),
-              ),
-              IconButton(
-                tooltip: 'Decrease font size',
-                icon: const Icon(Icons.text_decrease, size: 20),
-                onPressed: onDecrease,
-              ),
-              IconButton(
-                tooltip: 'Increase font size',
-                icon: const Icon(Icons.text_increase, size: 20),
-                onPressed: onIncrease,
-              ),
-            ],
-          ),
-          Text('$minutes min read • Oral tradition', style: const TextStyle(fontSize: 11.5, color: Colors.black54)),
-          const Divider(height: 22),
-          Text(story, style: TextStyle(fontSize: fontSize, height: 1.8, color: const Color(0xFF2D201B))),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFDF5E0),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFC89B3C), width: 1),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.auto_stories, color: color, size: 22),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text('Traditional Story', style: IndianTypography.serif(size: 18.5, weight: FontWeight.w800, color: const Color(0xFF5B1313))),
+                ),
+                IconButton(
+                  tooltip: 'Decrease font size',
+                  icon: const Icon(Icons.text_decrease, size: 20, color: Color(0xFF5B1313)),
+                  onPressed: onDecrease,
+                ),
+                IconButton(
+                  tooltip: 'Increase font size',
+                  icon: const Icon(Icons.text_increase, size: 20, color: Color(0xFF5B1313)),
+                  onPressed: onIncrease,
+                ),
+              ],
+            ),
+            Text('$minutes min read • Oral tradition', style: const TextStyle(fontSize: 11.5, color: Color(0xFF7A5C3E))),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: Center(child: OrnamentDivider(width: 170)),
+            ),
+            Text(story, style: TextStyle(fontFamily: 'Georgia', fontFamilyFallback: IndianTypography.serifFallback, fontSize: fontSize, height: 1.8, color: const Color(0xFF2E1B12))),
           const SizedBox(height: 16),
           Container(
             width: double.infinity,
@@ -517,6 +559,7 @@ class _StoryCard extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }

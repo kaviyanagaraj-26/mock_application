@@ -3,6 +3,8 @@ import '../models/character.dart';
 import '../state/app_state.dart';
 import '../utils/character_search.dart';
 import '../utils/category_filters.dart';
+import '../theme/indian_theme.dart';
+import '../widgets/cultural_art.dart';
 import 'detail_page.dart';
 import 'saved_collection_page.dart';
 import 'quiz_page.dart';
@@ -84,8 +86,8 @@ class _HomePageState extends State<HomePage> {
   void openCharacter(StoryCharacter c) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => DetailPage(
+      CulturalPageRoute(
+        page: DetailPage(
           character: c,
           isFavorite: _app.favorites.contains(c.id),
           onToggleFavorite: () => _app.toggleFavorite(c.id),
@@ -97,8 +99,8 @@ class _HomePageState extends State<HomePage> {
   void _showQuiz(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => QuizPage(
+      CulturalPageRoute(
+        page: QuizPage(
           onQuizCompleted: (cat, s, t) => _app.recordQuizResult(cat, s, t),
         ),
       ),
@@ -108,7 +110,7 @@ class _HomePageState extends State<HomePage> {
   void _openSettings() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const ProfileSettingsPage()),
+      CulturalPageRoute(page: const ProfileSettingsPage()),
     ).then((_) {
       if (mounted) setState(() {});
     });
@@ -134,10 +136,10 @@ class _HomePageState extends State<HomePage> {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         titles[selectedIndex],
-                        style: TextStyle(
-                          fontSize: wide ? 24 : 20,
-                          fontWeight: FontWeight.w800,
-                          color: const Color(0xFF3B1F1A),
+                        style: IndianTypography.serif(
+                          size: wide ? 24 : 20,
+                          weight: FontWeight.w800,
+                          color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFFF7EBD9) : IndianColors.tanjoreInk,
                         ),
                       ),
                     ),
@@ -181,14 +183,32 @@ class _HomePageState extends State<HomePage> {
             );
 
             return Scaffold(
-              backgroundColor: const Color(0xFFFFF8F3),
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               appBar: AppBar(
-                backgroundColor: const Color(0xFF8B3A2E),
+                backgroundColor: Colors.transparent,
                 foregroundColor: Colors.white,
                 titleSpacing: 16,
-                title: const Row(
+                flexibleSpace: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(colors: IndianColors.maroonGradient, begin: Alignment.centerLeft, end: Alignment.centerRight),
+                  ),
+                ),
+                bottom: PreferredSize(
+                  preferredSize: const Size.fromHeight(4),
+                  child: Container(
+                    height: 4,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(colors: [IndianColors.turmeric, IndianColors.lightGold, IndianColors.saffron]),
+                    ),
+                  ),
+                ),
+                title: Row(
                   children: [
-                    Icon(Icons.local_fire_department, color: Color(0xFFD9A441), size: 24),
+                    SizedBox(
+                      width: 30,
+                      height: 26,
+                      child: CustomPaint(painter: LotusMotifPainter(color: IndianColors.lightGold)),
+                    ),
                     SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -289,21 +309,60 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(wide ? 24 : 18),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF8B3A2E), Color(0xFFC96A2B)]),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Namaste, Guest', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 6),
-                    Text('Discover ${characters.length} legendary characters and their timeless stories.',
-                        style: const TextStyle(color: Colors.white70, fontSize: 13)),
-                  ],
+              EntranceFade(
+                child: Container(
+                  width: double.infinity,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: IndianColors.maroonGradient, begin: Alignment.topLeft, end: Alignment.bottomRight),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: IndianColors.gold.withValues(alpha: 0.65), width: 1.5),
+                    boxShadow: [
+                      BoxShadow(color: IndianColors.deepMaroon.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6)),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 18, child: CustomPaint(painter: ToranPainter())),
+                      Stack(
+                        children: [
+                          Positioned(
+                            right: -40,
+                            top: -60,
+                            child: IgnorePointer(
+                              child: SizedBox(
+                                width: 240,
+                                height: 240,
+                                child: CustomPaint(painter: const RangoliPainter(color: Color(0x30F3D99B), petals: 12)),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.all(wide ? 22 : 16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Namaste, ${_app.guestName}', style: IndianTypography.serif(size: 22, color: Colors.white, weight: FontWeight.w800)),
+                                const SizedBox(height: 6),
+                                Text('Discover ${characters.length} legendary characters and their timeless stories.',
+                                    style: const TextStyle(color: Color(0xFFFFE8B3), fontSize: 13, height: 1.4)),
+                                const SizedBox(height: 12),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 6,
+                                  children: [
+                                    _HeroBadge(icon: Icons.temple_hindu_outlined, label: 'Bharat & World Traditions'),
+                                    _HeroBadge(icon: Icons.offline_bolt_outlined, label: 'Offline Ready'),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -423,31 +482,35 @@ class _HomePageState extends State<HomePage> {
                   separatorBuilder: (_, __) => const SizedBox(width: 12),
                   itemBuilder: (_, i) {
                     final c = featured[i];
-                    return GestureDetector(
-                      onTap: () => openCharacter(c),
-                      child: Container(
-                        width: 156,
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(colors: [c.color, c.color.withValues(alpha: 0.75)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: [BoxShadow(color: c.color.withValues(alpha: 0.25), blurRadius: 8, offset: const Offset(0, 4))],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(
-                              height: 58, width: 58,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: Image.asset(imageAssetFor(c.id), fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => FittedBox(fit: BoxFit.contain, child: Text(c.imageEmoji))),
+                    return EntranceFade(
+                      index: i,
+                      child: GestureDetector(
+                        onTap: () => openCharacter(c),
+                        child: Container(
+                          width: 156,
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(colors: [c.color, IndianColors.deepMaroon.withValues(alpha: 0.92)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: IndianColors.gold.withValues(alpha: 0.55), width: 1.2),
+                            boxShadow: [BoxShadow(color: c.color.withValues(alpha: 0.28), blurRadius: 10, offset: const Offset(0, 5))],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Center(
+                                child: ArchFrame(
+                                  width: 56,
+                                  height: 56,
+                                  child: Image.asset(imageAssetFor(c.id), fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => ColoredBox(color: c.color, child: const SizedBox.expand())),
+                                ),
                               ),
-                            ),
-                            const Spacer(),
-                            Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
-                            Flexible(child: Text(c.origin, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11, height: 1.2))),
-                          ],
+                              const Spacer(),
+                              Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: IndianTypography.serif(size: 14, color: Colors.white, weight: FontWeight.w700)),
+                              Flexible(child: Text(c.origin, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFFFE8B3), fontSize: 10.5, height: 1.2))),
+                            ],
+                          ),
                         ),
                       ),
                     );
@@ -481,11 +544,10 @@ class _HomePageState extends State<HomePage> {
                           ),
                           child: Row(
                             children: [
-                              Container(
-                                width: 52, height: 52,
-                                decoration: BoxDecoration(color: c.color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
-                                alignment: Alignment.center,
-                                child: Text(c.imageEmoji, style: const TextStyle(fontSize: 26)),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.asset(imageAssetFor(c.id), width: 52, height: 52, fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => Container(width: 52, height: 52, color: c.color.withValues(alpha: 0.2))),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -681,12 +743,15 @@ class _HomePageState extends State<HomePage> {
                 mainAxisExtent: _app.compactCards ? (cols == 1 ? 120 : 130) : (cols == 1 ? 146 : 164),
               ),
               itemCount: items.length,
-              itemBuilder: (_, i) => _CharacterCard(
-                character: items[i],
-                fav: _app.favorites.contains(items[i].id),
-                onFav: () => _app.toggleFavorite(items[i].id),
-                onTap: () => openCharacter(items[i]),
-              ),
+          itemBuilder: (_, i) => EntranceFade(
+            index: i,
+            child: _CharacterCard(
+              character: items[i],
+              fav: _app.favorites.contains(items[i].id),
+              onFav: () => _app.toggleFavorite(items[i].id),
+              onTap: () => openCharacter(items[i]),
+            ),
+          ),
             ),
           ),
         );
@@ -717,17 +782,65 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
+class _HeroBadge extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  const _HeroBadge({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.22),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: IndianColors.gold.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: IndianColors.lightGold),
+          const SizedBox(width: 5),
+          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFFFE8B3), fontSize: 11, fontWeight: FontWeight.w600))),
+        ],
+      ),
+    );
+  }
+}
+
 class _SectionTitle extends StatelessWidget {
   final String title;
   const _SectionTitle({required this.title});
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
-        Container(width: 4, height: 20, decoration: BoxDecoration(color: const Color(0xFF8B3A2E), borderRadius: BorderRadius.circular(4))),
-        const SizedBox(width: 8),
-        Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF3B1F1A)))),
+        Container(
+          width: 6,
+          height: 22,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [IndianColors.saffron, IndianColors.sindoor], begin: Alignment.topCenter, end: Alignment.bottomCenter),
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 9),
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: IndianTypography.serif(size: 18, weight: FontWeight.w800, color: isDark ? const Color(0xFFF7EBD9) : IndianColors.tanjoreInk),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Container(
+            height: 1,
+            decoration: BoxDecoration(gradient: LinearGradient(colors: [IndianColors.gold.withValues(alpha: 0.6), IndianColors.gold.withValues(alpha: 0.0)])),
+          ),
+        ),
       ],
     );
   }
@@ -743,26 +856,30 @@ class _CharacterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = character;
+    final cardColor = Theme.of(context).cardTheme.color ?? IndianColors.ivory;
     return Card(
       margin: EdgeInsets.zero,
       elevation: 1.5,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: cardColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: IndianColors.gold.withValues(alpha: 0.38)),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Image.asset(imageAssetFor(c.id), width: 62, height: 62, fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    width: 62, height: 62,
-                    color: c.color.withValues(alpha: 0.14),
-                    alignment: Alignment.center,
-                    child: Text(c.imageEmoji, style: const TextStyle(fontSize: 32)),
+              ArchFrame(
+                width: 64,
+                height: 64,
+                borderWidth: 2,
+                child: Image.asset(imageAssetFor(c.id), width: 60, height: 60, fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => Container(
+                    width: 60, height: 60,
+                    color: c.color.withValues(alpha: 0.2),
                   )),
               ),
               const SizedBox(width: 12),
@@ -773,7 +890,7 @@ class _CharacterCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+                        Expanded(child: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: IndianTypography.serif(size: 15.5, color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFFF7EBD9) : IndianColors.tanjoreInk, weight: FontWeight.w800))),
                         Tooltip(
                           message: AppState.instance.isCharacterBookmarked(c.id) ? 'Remove bookmark' : 'Bookmark character',
                           child: InkWell(

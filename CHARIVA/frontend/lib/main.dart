@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'pages/welcome_page.dart';
 import 'state/app_state.dart';
+import 'theme/indian_theme.dart';
 
 void main() {
   runApp(const CharivaApp());
@@ -19,16 +20,8 @@ class CharivaApp extends StatelessWidget {
           title: 'CHARIVA',
           debugShowCheckedModeBanner: false,
           themeMode: app.darkMode ? ThemeMode.dark : ThemeMode.light,
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8B3A2E), brightness: Brightness.light),
-            useMaterial3: true,
-            scaffoldBackgroundColor: const Color(0xFFFFF8F3),
-          ),
-          darkTheme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8B3A2E), brightness: Brightness.dark),
-            useMaterial3: true,
-            scaffoldBackgroundColor: const Color(0xFF1B1210),
-          ),
+          theme: buildIndianTheme(dark: false),
+          darkTheme: buildIndianTheme(dark: true),
           builder: (context, child) {
             final mq = MediaQuery.of(context);
             final clamped = mq.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.35).scale(app.fontScale);
