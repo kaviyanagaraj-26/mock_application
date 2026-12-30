@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'pages/home_page.dart';
+﻿import 'package:flutter/material.dart';
+import 'pages/welcome_page.dart';
 
 void main() {
   runApp(const CharivaApp());
@@ -29,7 +29,8 @@ class CharivaApp extends StatelessWidget {
           child: child ?? const SizedBox.shrink(),
         );
       },
-      home: const HomePage(),
+      home: const WelcomePage(),
     );
   }
 }
+
