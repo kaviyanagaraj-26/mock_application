@@ -1,3 +1,6 @@
 
 *.exe
 backend/*.exe
+
+CHARIVA/frontend/android/
+CHARIVA/frontend/local.properties
